@@ -82,7 +82,7 @@ export function explainError(e: unknown): string {
     return "Your wallet can't hold KUSD yet. Use Get test money to set it up, then try again.";
   }
   // Network fees and missing accounts.
-  if (/tx_insufficient_balance|insufficient_fee|txInsufficientBalance/i.test(text)) {
+  if (/tx_insufficient_balance|insufficient_fee|txInsufficientBalance|insufficient funds for fee|not enough to pay for the transaction fee/i.test(text)) {
     return "Your wallet needs a little test XLM to pay the network fee. Use Get test money first.";
   }
   if (/Account not found|account.*does not exist|op_no_source_account|tx_no_source_account/i.test(text)) {

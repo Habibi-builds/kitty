@@ -84,12 +84,45 @@ function loadKit(): Promise<Kit> {
     const g = globalThis as unknown as { Buffer?: typeof Buffer };
     g.Buffer ??= Buffer;
 
-    const [{ StellarWalletsKit, Networks }, { defaultModules }] = await Promise.all([
-      import("@creit.tech/stellar-wallets-kit"),
-      import("@creit.tech/stellar-wallets-kit/modules/utils"),
-    ]);
+    // The kit's default wallet list, minus MetaMask: its module tries to
+    // restore a MetaMask session the moment it is created and throws uncaught
+    // errors in browsers with other wallet extensions. Few Stellar users need it.
+    const [kit, albedo, varial, xbull, lobstr, rabet, hana, klever, onekey, bitget, fordefi, cactus, dcent, scopuly, ghostsig] =
+      await Promise.all([
+        import("@creit.tech/stellar-wallets-kit"),
+        import("@creit.tech/stellar-wallets-kit/modules/albedo"),
+        import("@creit.tech/stellar-wallets-kit/modules/varial"),
+        import("@creit.tech/stellar-wallets-kit/modules/xbull"),
+        import("@creit.tech/stellar-wallets-kit/modules/lobstr"),
+        import("@creit.tech/stellar-wallets-kit/modules/rabet"),
+        import("@creit.tech/stellar-wallets-kit/modules/hana"),
+        import("@creit.tech/stellar-wallets-kit/modules/klever"),
+        import("@creit.tech/stellar-wallets-kit/modules/onekey"),
+        import("@creit.tech/stellar-wallets-kit/modules/bitget"),
+        import("@creit.tech/stellar-wallets-kit/modules/fordefi"),
+        import("@creit.tech/stellar-wallets-kit/modules/cactuslink"),
+        import("@creit.tech/stellar-wallets-kit/modules/dcent"),
+        import("@creit.tech/stellar-wallets-kit/modules/scopuly"),
+        import("@creit.tech/stellar-wallets-kit/modules/ghostsig"),
+      ]);
+    const { StellarWalletsKit, Networks } = kit;
     StellarWalletsKit.init({
-      modules: defaultModules(),
+      modules: [
+        new varial.VarialModule(),
+        new xbull.xBullModule(),
+        new albedo.AlbedoModule(),
+        new lobstr.LobstrModule(),
+        new rabet.RabetModule(),
+        new hana.HanaModule(),
+        new fordefi.FordefiModule(),
+        new klever.KleverModule(),
+        new onekey.OneKeyModule(),
+        new bitget.BitgetModule(),
+        new cactus.CactusLinkModule(),
+        new dcent.DcentModule(),
+        new scopuly.ScopulyModule(),
+        new ghostsig.GhostsigModule(),
+      ],
       network: Networks.TESTNET,
       // Show every wallet, with an install link for those not in this browser.
       authModal: { showInstallLabel: true, hideUnsupportedWallets: false },

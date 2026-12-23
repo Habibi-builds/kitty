@@ -87,12 +87,28 @@ export async function getTestMoney({
 }): Promise<{ hash: string }> {
   try {
     let info = account ?? (await readAccount(address));
+    const wasMissing = !info.exists;
     if (!info.exists) {
       onStep("creating");
       await createAccount(address);
       info = await readAccount(address);
     }
-    if (info.kusd === null) await addTrustline(address, sign, onStep);
+    if (info.kusd === null) {
+      // Wallets refresh their balances on their own schedule. Asking a wallet
+      // to sign seconds after the account was created can make it think the
+      // account still has no XLM for the fee, so give it a moment first.
+      if (wasMissing) await sleep(6000);
+      try {
+        await addTrustline(address, sign, onStep);
+      } catch (e) {
+        if (!(e instanceof ActionError) && /insufficient funds|not enough to pay|fee/i.test(rawText(e))) {
+          throw new ActionError(
+            "Your wallet hasn't caught up with your new test XLM yet. Wait a few seconds, then click Get test money again.",
+          );
+        }
+        throw e;
+      }
+    }
 
     onStep("minting");
     const res = await fetch(faucetUrl, {
