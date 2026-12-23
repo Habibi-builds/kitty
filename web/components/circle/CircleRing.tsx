@@ -30,10 +30,13 @@ export function CircleRing({
   circle,
   selected,
   onSelect,
+  you = null,
 }: {
   circle: CircleView;
   selected: number;
   onSelect: (turn: number) => void;
+  /** Turn index of the connected wallet, if it is a member. */
+  you?: number | null;
 }) {
   const n = circle.members.length;
   const turn = currentTurn(circle);
@@ -120,8 +123,9 @@ export function CircleRing({
           const tone = memberTone(circle, m);
           const isTurn = turn === i;
           const isSelected = selected === i;
+          const isYou = you === i;
           const label = [
-            `${memberName(i)}, turn ${i + 1}`,
+            `${memberName(i)}${isYou ? " (you)" : ""}, turn ${i + 1}`,
             isTurn ? "their turn now" : null,
             memberStateLabel(circle, m),
             m.received ? "already received their pot" : null,
@@ -173,11 +177,32 @@ export function CircleRing({
                   </span>
                 )}
               </span>
+              {isYou && <YouTag angle={a} pointSize={pointSize} />}
             </button>
           );
         })}
       </div>
     </div>
+  );
+}
+
+/**
+ * "You" on the connected member's point, placed just outside the ring along
+ * the point's own direction, so it never covers the badges or the turn halo.
+ */
+function YouTag({ angle, pointSize }: { angle: number; pointSize: number }) {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  // Clear the halo (pointSize/2 + 8) plus half the tag's width or height.
+  const d = pointSize / 2 + 11 + Math.abs(cos) * 15 + Math.abs(sin) * 9;
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute flex h-[18px] -translate-x-1/2 -translate-y-1/2 items-center rounded-full bg-espresso px-1.5 text-[10px] leading-none font-medium tracking-[0.01em] text-white ring-2 ring-card"
+      style={{ left: `calc(50% + ${(cos * d).toFixed(1)}px)`, top: `calc(50% + ${(sin * d).toFixed(1)}px)` }}
+    >
+      You
+    </span>
   );
 }
 

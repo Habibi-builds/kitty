@@ -2,8 +2,9 @@
 
 import { use, useState } from "react";
 import { ArrowUpRight, Check } from "lucide-react";
-import { useCircle } from "@/lib/use-circle";
+import { useCircle, useNowSecs } from "@/lib/use-circle";
 import { currentTurn, isEnded, memberTone } from "@/lib/circle-state";
+import { useWallet } from "@/lib/wallet";
 import { config } from "@/lib/config";
 import { samples } from "@/lib/fixtures";
 import type { CircleView } from "@/lib/kitty";
@@ -15,6 +16,7 @@ import { CoverageCard } from "./CoverageCard";
 import { MoneyCard } from "./MoneyCard";
 import { EndedSummary } from "./EndedSummary";
 import { CircleNotFound, CircleOffline, CircleSkeleton } from "./CircleStates";
+import { useActionRun, YourPart } from "./YourPart";
 
 const DEV = process.env.NODE_ENV === "development";
 
@@ -25,7 +27,7 @@ export function CircleScreen({ params }: { params: Promise<{ id: string }> }) {
   const { data, error, loading, updatedAt, refresh } = useCircle(id);
   const [sampleData] = useState(() => sample?.() ?? null);
 
-  if (sampleData) return <CircleLoaded circle={sampleData} reconnecting={false} updatedAt={null} sample />;
+  if (sampleData) return <CircleLoaded circle={sampleData} reconnecting={false} updatedAt={null} refresh={refresh} sample />;
   if (id === null) return <CircleNotFound id={rawId} />;
   if (!data) {
     if (error?.kind === "not-found") return <CircleNotFound id={rawId} />;
@@ -33,30 +35,43 @@ export function CircleScreen({ params }: { params: Promise<{ id: string }> }) {
     if (loading) return <CircleSkeleton />;
     return <CircleSkeleton />;
   }
-  return <CircleLoaded circle={data} reconnecting={!!error} updatedAt={updatedAt} />;
+  return <CircleLoaded circle={data} reconnecting={!!error} updatedAt={updatedAt} refresh={refresh} />;
 }
 
 function CircleLoaded({
   circle,
   reconnecting,
   updatedAt,
+  refresh,
   sample = false,
 }: {
   circle: CircleView;
   reconnecting: boolean;
   updatedAt: number | null;
+  refresh: () => void;
   sample?: boolean;
 }) {
   const ended = isEnded(circle);
+  const wallet = useWallet();
+  const nowSecs = useNowSecs(circle.status === "Active");
+  // The connected wallet's place in this circle (sample data never matches a wallet).
+  const youIndex = !sample && wallet.address ? circle.members.findIndex((m) => m.address === wallet.address) : -1;
+  const you = youIndex >= 0 ? youIndex : null;
+  const run = useActionRun(circle.id, wallet.address, refresh);
+  // Ended circles have nothing left to do; sample data is never on the network.
+  const showYourPart = !ended && !sample;
+  const yourPart = showYourPart && <YourPart circle={circle} wallet={wallet} nowSecs={nowSecs} run={run} />;
   const [selected, setSelected] = useState<number>(() => currentTurn(circle) ?? 0);
   const safeSelected = Math.min(selected, circle.members.length - 1);
 
   return (
     <div className="mx-auto w-full max-w-[1080px] px-4 pt-10 pb-16 sm:px-6 sm:pt-16">
-      <CircleHeader circle={circle} reconnecting={reconnecting} sample={sample} />
+      <CircleHeader circle={circle} reconnecting={reconnecting} sample={sample} you={you} />
 
       <div className="mt-10 grid items-start gap-5 lg:grid-cols-12">
         <div className="flex flex-col gap-5 lg:col-span-7">
+          {/* On phones, what you can do comes first; on desktop it leads the side column. */}
+          {yourPart && <div className="lg:hidden">{yourPart}</div>}
           <Card aria-labelledby="ring-title" className="p-5 sm:p-8">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h2 id="ring-title" className="text-[14px] font-medium tracking-[-0.01em] text-espresso">
@@ -65,7 +80,7 @@ function CircleLoaded({
               <p className="text-[12px] text-muted">In turn order, clockwise from the top. Pick a member for details.</p>
             </div>
             <div className="mt-4 sm:mt-6">
-              <CircleRing circle={circle} selected={safeSelected} onSelect={setSelected} />
+              <CircleRing circle={circle} selected={safeSelected} onSelect={setSelected} you={you} />
             </div>
             <Legend circle={circle} />
           </Card>
@@ -77,10 +92,11 @@ function CircleLoaded({
             </div>
           )}
 
-          <MemberDetail circle={circle} turn={safeSelected} />
+          <MemberDetail circle={circle} turn={safeSelected} you={you} />
         </div>
 
         <div className="flex flex-col gap-5 lg:col-span-5">
+          {yourPart && <div className="hidden lg:block">{yourPart}</div>}
           {ended ? (
             <div className="hidden lg:block">
               <EndedSummary circle={circle} />

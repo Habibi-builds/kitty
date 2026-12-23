@@ -8,7 +8,7 @@ import { formatKusd, formatKusdExact, memberName, shortAddress } from "@/lib/for
 import { Card, Chip } from "@/components/ui";
 
 /** Details for the member picked on the ring. */
-export function MemberDetail({ circle, turn }: { circle: CircleView; turn: number }) {
+export function MemberDetail({ circle, turn, you = null }: { circle: CircleView; turn: number; you?: number | null }) {
   const m = circle.members[turn];
   const ended = isEnded(circle);
   const tone = memberTone(circle, m);
@@ -47,7 +47,14 @@ export function MemberDetail({ circle, turn }: { circle: CircleView; turn: numbe
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-[16px] font-medium tracking-[-0.02em] text-espresso">{memberName(turn)}</h3>
-            <Chip tone={isTurn ? "accent" : "neutral"}>{isTurn ? "Their turn now" : `Turn ${turn + 1}`}</Chip>
+            {you === turn && (
+              <span className="inline-flex h-[18px] items-center rounded-full bg-espresso px-1.5 text-[10px] leading-none font-medium text-white">
+                You
+              </span>
+            )}
+            <Chip tone={isTurn ? "accent" : "neutral"}>
+              {isTurn ? (you === turn ? "Your turn now" : "Their turn now") : `Turn ${turn + 1}`}
+            </Chip>
           </div>
           <p className="mt-1 font-mono text-[12px] text-muted" title={m.address}>
             {shortAddress(m.address)}

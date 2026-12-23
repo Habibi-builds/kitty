@@ -83,6 +83,17 @@ export function LiveBadge({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * The two button looks (DESIGN.md "Buttons"): cocoa primary for the one thing
+ * to press, paper secondary for everything else. Both 44px tall and fully round.
+ */
+export const button = {
+  primary:
+    "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-cocoa px-5 text-[14px] font-medium whitespace-nowrap text-white transition-colors duration-200 hover:bg-cocoa-hover disabled:cursor-not-allowed disabled:bg-line-strong disabled:text-muted",
+  secondary:
+    "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line bg-card px-4 text-[13px] font-medium whitespace-nowrap text-espresso shadow-[0_1px_2px_rgb(90_60_40/0.05)] transition-colors duration-200 hover:border-line-strong disabled:cursor-not-allowed disabled:text-muted",
+} as const;
+
 /** Label/value row used in the money card. */
 export function Row({ label, value, hint }: { label: ReactNode; value: ReactNode; hint?: ReactNode }) {
   return (

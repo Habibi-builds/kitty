@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { KittyMark } from "./KittyMark";
+import { WalletButton } from "./WalletButton";
 import { config } from "@/lib/config";
 
 const links = [
@@ -42,14 +43,7 @@ export function Nav() {
           ))}
         </ul>
 
-        <button
-          type="button"
-          aria-disabled="true"
-          title="Wallet connection is coming soon"
-          className="h-11 shrink-0 cursor-not-allowed rounded-full border border-line bg-card px-4 text-[13px] font-medium text-espresso shadow-[0_1px_2px_rgb(90_60_40/0.05)] transition-colors hover:border-line-strong"
-        >
-          Connect wallet
-        </button>
+        <WalletButton />
       </nav>
     </header>
   );

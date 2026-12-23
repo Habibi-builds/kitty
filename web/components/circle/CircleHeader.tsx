@@ -11,10 +11,13 @@ export function CircleHeader({
   circle,
   reconnecting,
   sample = false,
+  you = null,
 }: {
   circle: CircleView;
   reconnecting: boolean;
   sample?: boolean;
+  /** Turn index of the connected wallet, if it is a member. */
+  you?: number | null;
 }) {
   const n = circle.members.length;
   const active = circle.status === "Active";
@@ -46,6 +49,11 @@ export function CircleHeader({
         <Chip>
           <span className="tabular">{progress}</span>
         </Chip>
+        {active && you !== null && circle.round === you && (
+          <Chip tone="accent" dot>
+            Your turn
+          </Chip>
+        )}
         {reconnecting && (
           <Chip tone="pending" dot>
             Reconnecting
