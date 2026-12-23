@@ -1,0 +1,651 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T02:06:39.588Z",
+  "title": "Design System: Kitty",
+  "extensions": {
+    "colorMeta": {
+      "cream": {
+        "role": "neutral",
+        "displayName": "Warm Cream",
+        "canonical": "#f7f2ec",
+        "oklch": "oklch(96.3% 0.010 72.7)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#282623",
+          "#484440",
+          "#6a6560",
+          "#8d8883",
+          "#b1ada8",
+          "#d3d0cd",
+          "#f0eeec"
+        ]
+      },
+      "dot": {
+        "role": "neutral",
+        "displayName": "Grid Dot",
+        "canonical": "#e6d9cc",
+        "oklch": "oklch(89.2% 0.023 67.5)",
+        "tonalRamp": [
+          "#0d0b08",
+          "#2c251f",
+          "#4d433a",
+          "#6f6459",
+          "#92877b",
+          "#b6aca2",
+          "#d7cfc8",
+          "#f2eee9"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Linen",
+        "canonical": "#fdfaf6",
+        "oklch": "oklch(98.6% 0.006 75.4)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#282624",
+          "#474542",
+          "#686662",
+          "#8b8985",
+          "#b0adaa",
+          "#d2d1ce",
+          "#efeeed"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#fffdfb",
+        "oklch": "oklch(99.5% 0.003 67.8)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#272625",
+          "#464543",
+          "#676664",
+          "#8a8987",
+          "#afadac",
+          "#d2d1cf",
+          "#efeeee"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#efe6dd",
+        "oklch": "oklch(93.0% 0.016 67.6)",
+        "tonalRamp": [
+          "#0d0b09",
+          "#2a2621",
+          "#4a443d",
+          "#6c655d",
+          "#908880",
+          "#b4ada5",
+          "#d5d0cb",
+          "#f1eeeb"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#e4d7ca",
+        "oklch": "oklch(88.6% 0.023 67.5)",
+        "tonalRamp": [
+          "#0d0b08",
+          "#2c251f",
+          "#4d433a",
+          "#6f6459",
+          "#93877b",
+          "#b6aca2",
+          "#d7cfc8",
+          "#f2eee9"
+        ]
+      },
+      "espresso": {
+        "role": "neutral",
+        "displayName": "Espresso",
+        "canonical": "#2b211c",
+        "oklch": "oklch(25.8% 0.018 48.0)",
+        "tonalRamp": [
+          "#0d0a09",
+          "#2c2521",
+          "#4d433e",
+          "#6f635d",
+          "#938680",
+          "#b6aba6",
+          "#d7cfcb",
+          "#f2edeb"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Warm Grey",
+        "canonical": "#7a6a60",
+        "oklch": "oklch(53.6% 0.025 54.0)",
+        "tonalRamp": [
+          "#0e0a08",
+          "#2d241f",
+          "#4f423a",
+          "#726259",
+          "#96857b",
+          "#b9aba2",
+          "#d9cfc8",
+          "#f3ede9"
+        ]
+      },
+      "terracotta": {
+        "role": "primary",
+        "displayName": "Terracotta",
+        "canonical": "#b8775a",
+        "oklch": "oklch(63.1% 0.092 44.7)",
+        "tonalRamp": [
+          "#150703",
+          "#3e1b0a",
+          "#68351d",
+          "#915438",
+          "#b7775b",
+          "#d89f86",
+          "#f1c6b4",
+          "#ffe9de"
+        ]
+      },
+      "terracotta-ink": {
+        "role": "primary",
+        "displayName": "Terracotta Ink",
+        "canonical": "#985c41",
+        "oklch": "oklch(53.6% 0.089 44.6)",
+        "tonalRamp": [
+          "#150703",
+          "#3e1c0b",
+          "#67361f",
+          "#90553a",
+          "#b5785d",
+          "#d6a088",
+          "#f0c7b5",
+          "#ffe9df"
+        ]
+      },
+      "terracotta-tint": {
+        "role": "primary",
+        "displayName": "Terracotta Blush",
+        "canonical": "#f9eee7",
+        "oklch": "oklch(95.6% 0.015 54.9)",
+        "tonalRamp": [
+          "#0d0b09",
+          "#2b2522",
+          "#4b433e",
+          "#6d645e",
+          "#918781",
+          "#b5aca7",
+          "#d6cfcb",
+          "#f1eeeb"
+        ]
+      },
+      "cocoa": {
+        "role": "primary",
+        "displayName": "Deep Cocoa",
+        "canonical": "#8a5a44",
+        "oklch": "oklch(51.5% 0.072 45.3)",
+        "tonalRamp": [
+          "#130804",
+          "#3a1e11",
+          "#613927",
+          "#885943",
+          "#ad7c66",
+          "#cfa38f",
+          "#eac9ba",
+          "#fdeae2"
+        ]
+      },
+      "cocoa-hover": {
+        "role": "primary",
+        "displayName": "Cocoa Shadow",
+        "canonical": "#74483a",
+        "oklch": "oklch(44.9% 0.065 38.4)",
+        "tonalRamp": [
+          "#130805",
+          "#391f16",
+          "#603a2e",
+          "#86594b",
+          "#ab7c6d",
+          "#cda395",
+          "#e9c9bf",
+          "#fceae4"
+        ]
+      },
+      "badge": {
+        "role": "secondary",
+        "displayName": "Sage Badge",
+        "canonical": "#e3eadb",
+        "oklch": "oklch(92.8% 0.021 127.4)",
+        "tonalRamp": [
+          "#0a0c09",
+          "#242820",
+          "#42473c",
+          "#63695c",
+          "#868c7e",
+          "#abb0a4",
+          "#cfd3ca",
+          "#edefea"
+        ]
+      },
+      "badge-ink": {
+        "role": "secondary",
+        "displayName": "Sage Badge Ink",
+        "canonical": "#596d4e",
+        "oklch": "oklch(50.9% 0.053 134.7)",
+        "tonalRamp": [
+          "#080d06",
+          "#1f2a18",
+          "#3a4b31",
+          "#596d4e",
+          "#7c9171",
+          "#a2b599",
+          "#c8d6c1",
+          "#eaf1e6"
+        ]
+      },
+      "paid": {
+        "role": "secondary",
+        "displayName": "Sage (paid)",
+        "canonical": "#7c9473",
+        "oklch": "oklch(63.9% 0.055 137.2)",
+        "tonalRamp": [
+          "#080d06",
+          "#1e2b19",
+          "#384b31",
+          "#576e4f",
+          "#7a9171",
+          "#a0b599",
+          "#c7d6c1",
+          "#e9f2e6"
+        ]
+      },
+      "paid-tint": {
+        "role": "secondary",
+        "displayName": "Sage Tint",
+        "canonical": "#e9efe3",
+        "oklch": "oklch(94.4% 0.017 128.7)",
+        "tonalRamp": [
+          "#0a0c09",
+          "#252822",
+          "#42473e",
+          "#63685e",
+          "#868b81",
+          "#abb0a6",
+          "#cfd2cb",
+          "#edefeb"
+        ]
+      },
+      "paid-ink": {
+        "role": "secondary",
+        "displayName": "Sage Ink",
+        "canonical": "#5e7156",
+        "oklch": "oklch(52.5% 0.047 136.5)",
+        "tonalRamp": [
+          "#080d07",
+          "#1f2a1b",
+          "#3b4a34",
+          "#5a6d52",
+          "#7d9075",
+          "#a3b49c",
+          "#c9d6c4",
+          "#eaf1e7"
+        ]
+      },
+      "pending": {
+        "role": "secondary",
+        "displayName": "Honey (pending)",
+        "canonical": "#c9973f",
+        "oklch": "oklch(70.8% 0.120 78.6)",
+        "tonalRamp": [
+          "#140800",
+          "#3b1f00",
+          "#633b00",
+          "#8a5c00",
+          "#af7f27",
+          "#d0a662",
+          "#ebcc9c",
+          "#fdecd2"
+        ]
+      },
+      "pending-mark": {
+        "role": "secondary",
+        "displayName": "Honey Mark",
+        "canonical": "#b5852f",
+        "oklch": "oklch(64.9% 0.116 78.3)",
+        "tonalRamp": [
+          "#140900",
+          "#3a2000",
+          "#623c00",
+          "#895c00",
+          "#ae802d",
+          "#cfa765",
+          "#eacc9e",
+          "#fdecd3"
+        ]
+      },
+      "pending-tint": {
+        "role": "secondary",
+        "displayName": "Honey Tint",
+        "canonical": "#f6ecd8",
+        "oklch": "oklch(94.6% 0.029 84.6)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#2b261c",
+          "#4b4436",
+          "#6e6554",
+          "#918876",
+          "#b5ad9d",
+          "#d6d0c5",
+          "#f1eee8"
+        ]
+      },
+      "pending-ink": {
+        "role": "secondary",
+        "displayName": "Honey Ink",
+        "canonical": "#886526",
+        "oklch": "oklch(53.0% 0.091 79.0)",
+        "tonalRamp": [
+          "#120900",
+          "#362200",
+          "#5c3f00",
+          "#825f20",
+          "#a68347",
+          "#c8a977",
+          "#e5ceaa",
+          "#faedd9"
+        ]
+      },
+      "missed": {
+        "role": "secondary",
+        "displayName": "Clay (missed)",
+        "canonical": "#b5573f",
+        "oklch": "oklch(56.8% 0.128 35.4)",
+        "tonalRamp": [
+          "#190402",
+          "#471104",
+          "#762813",
+          "#a1462f",
+          "#c86b53",
+          "#e9957f",
+          "#ffc0af",
+          "#ffe5dc"
+        ]
+      },
+      "missed-tint": {
+        "role": "secondary",
+        "displayName": "Clay Tint",
+        "canonical": "#f6e3dc",
+        "oklch": "oklch(92.9% 0.023 41.4)",
+        "tonalRamp": [
+          "#0e0a09",
+          "#2d2421",
+          "#4f423d",
+          "#72625c",
+          "#96857f",
+          "#b9aaa5",
+          "#d9ceca",
+          "#f3edeb"
+        ]
+      },
+      "missed-ink": {
+        "role": "secondary",
+        "displayName": "Clay Ink",
+        "canonical": "#a44f39",
+        "oklch": "oklch(52.9% 0.118 35.6)",
+        "tonalRamp": [
+          "#180502",
+          "#451407",
+          "#722b19",
+          "#9d4a34",
+          "#c46e58",
+          "#e59783",
+          "#fbc1b2",
+          "#ffe6dd"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page heading only; 40px on phones, 52px from 640px."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "One hero figure per card (coverage percentage); ring centre uses it at 30/36px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Named entity inside a card, such as a member name."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Short explanatory sentences in muted, about 34 to 42ch."
+      },
+      "value": {
+        "displayName": "Value",
+        "purpose": "Amounts and facts in espresso, tabular."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chips, fact labels, hints, footer."
+      },
+      "badge": {
+        "displayName": "Badge",
+        "purpose": "Live-status badge only."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Shortened wallet addresses only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 8px 30px rgb(90 60 40 / 0.06), 0 1px 2px rgb(90 60 40 / 0.03)",
+        "purpose": "Every card."
+      },
+      {
+        "name": "nav",
+        "value": "0 6px 24px rgb(90 60 40 / 0.06), 0 1px 1px rgb(90 60 40 / 0.03)",
+        "purpose": "Floating navigation pill (with 90% fill and backdrop blur)."
+      },
+      {
+        "name": "pop",
+        "value": "0 14px 40px rgb(90 60 40 / 0.1), 0 2px 6px rgb(90 60 40 / 0.05)",
+        "purpose": "Selected member point on the ring."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All eased state changes: arcs, point scale."
+      },
+      {
+        "name": "ring-draw",
+        "value": "1.4s ease-out-expo, once",
+        "purpose": "The single entrance: the ring stroke draws in."
+      },
+      {
+        "name": "arc-change",
+        "value": "700ms ease-out-expo",
+        "purpose": "Progress and coverage arcs moving to new values."
+      },
+      {
+        "name": "point-state",
+        "value": "300ms ease-out-expo",
+        "purpose": "Member point scale, shadow and colour changes."
+      },
+      {
+        "name": "color-hover",
+        "value": "200ms",
+        "purpose": "Button, link and border colour on hover."
+      },
+      {
+        "name": "live-pulse",
+        "value": "2.4s ease-out infinite",
+        "purpose": "Live dot only; off under reduced motion."
+      },
+      {
+        "name": "shimmer",
+        "value": "1.6s ease-in-out infinite",
+        "purpose": "Skeleton loading."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all animations and transitions 0.01ms",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ],
+    "focus": {
+      "value": "2px solid terracotta, 3px offset, fully rounded",
+      "purpose": "One global :focus-visible ring."
+    },
+    "ground": {
+      "value": "cream with radial-gradient dots (1px, color dot) every 20px",
+      "purpose": "Page background."
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action to take; cocoa pill, 44px tall.",
+      "html": "<button class=\"ds-btn-primary\">Open Circle #2</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;height:44px;padding:0 20px;border:none;border-radius:9999px;background:var(--color-cocoa);color:#fff;font:500 14px/1 var(--font-sans, Geist, system-ui, sans-serif);cursor:pointer;transition:background-color .2s;}.ds-btn-primary:hover{background:var(--color-cocoa-hover);}.ds-btn-primary:focus-visible{outline:2px solid var(--color-terracotta);outline-offset:3px;}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Quiet paper pill with a hairline border, as in the nav's Connect wallet.",
+      "html": "<button class=\"ds-btn-secondary\">Connect wallet</button>",
+      "css": ".ds-btn-secondary{height:44px;padding:0 16px;border-radius:9999px;border:1px solid var(--color-line);background:var(--color-card);color:var(--color-espresso);font:500 13px/1 var(--font-sans, Geist, system-ui, sans-serif);box-shadow:0 1px 2px rgb(90 60 40 / .05);cursor:pointer;transition:border-color .2s;}.ds-btn-secondary:hover{border-color:var(--color-line-strong);}.ds-btn-secondary:focus-visible{outline:2px solid var(--color-terracotta);outline-offset:3px;}"
+    },
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "44px circle for small actions such as copying an address.",
+      "html": "<button class=\"ds-btn-icon\" aria-label=\"Copy address\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"8\" y=\"8\" width=\"14\" height=\"14\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg></button>",
+      "css": ".ds-btn-icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:9999px;border:1px solid var(--color-line);background:var(--color-card);color:var(--color-muted);cursor:pointer;transition:color .2s,border-color .2s;}.ds-btn-icon:hover{color:var(--color-espresso);border-color:var(--color-line-strong);}.ds-btn-icon:focus-visible{outline:2px solid var(--color-terracotta);outline-offset:3px;}"
+    },
+    {
+      "name": "Status Chips",
+      "kind": "chip",
+      "refersTo": "chip-paid",
+      "description": "Read-only tinted pills: ink text on tint, base-hue dot, hairline border in the hue.",
+      "html": "<div class=\"ds-chips\"><span class=\"ds-chip ds-chip-paid\"><i></i>3 paid this round</span><span class=\"ds-chip ds-chip-pending\"><i></i>2 not paid yet</span><span class=\"ds-chip ds-chip-missed\"><i></i>1 missed before</span><span class=\"ds-chip ds-chip-neutral\">Round 3 of 5</span><span class=\"ds-chip ds-chip-accent\">Their turn now</span></div>",
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:6px;}.ds-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:9999px;border:1px solid;font:500 12px/1 var(--font-sans, Geist, system-ui, sans-serif);white-space:nowrap;font-variant-numeric:tabular-nums;}.ds-chip i{width:6px;height:6px;border-radius:9999px;}.ds-chip-paid{background:var(--color-paid-tint);color:var(--color-paid-ink);border-color:rgb(124 148 115 / .25);}.ds-chip-paid i{background:var(--color-paid);}.ds-chip-pending{background:var(--color-pending-tint);color:var(--color-pending-ink);border-color:rgb(201 151 63 / .3);}.ds-chip-pending i{background:var(--color-pending-mark);}.ds-chip-missed{background:var(--color-missed-tint);color:var(--color-missed-ink);border-color:rgb(181 87 63 / .25);}.ds-chip-missed i{background:var(--color-missed);}.ds-chip-neutral{background:var(--color-surface);color:var(--color-espresso);border-color:var(--color-line);}.ds-chip-accent{background:var(--color-terracotta-tint);color:var(--color-terracotta-ink);border-color:rgb(184 119 90 / .25);}"
+    },
+    {
+      "name": "Live Badge",
+      "kind": "chip",
+      "refersTo": "badge-live",
+      "description": "Small sage badge above the heading stating a live fact, with a softly pulsing dot.",
+      "html": "<span class=\"ds-badge\"><i></i>Live on Stellar testnet</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 8px;border-radius:9999px;background:var(--color-badge);color:var(--color-badge-ink);font:500 11px/1 var(--font-sans, Geist, system-ui, sans-serif);letter-spacing:.01em;}.ds-badge i{width:6px;height:6px;border-radius:9999px;background:var(--color-paid);animation:ds-pulse 2.4s ease-out infinite;}@keyframes ds-pulse{0%{box-shadow:0 0 0 0 rgb(124 148 115 / .45)}70%,100%{box-shadow:0 0 0 6px rgb(124 148 115 / 0)}}@media (prefers-reduced-motion:reduce){.ds-badge i{animation:none}}"
+    },
+    {
+      "name": "Card with Rows",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Floating paper card: 22px radius, hairline border, warm Float shadow; label/value rows.",
+      "html": "<section class=\"ds-card\"><h2>Pot and pool</h2><dl><div><dt>This round’s pot</dt><dd>500 KUSD</dd></div><div><dt>Protection pool</dt><dd>35 KUSD</dd></div><div><dt>Each member pays per round</dt><dd>100 KUSD</dd></div></dl></section>",
+      "css": ".ds-card{max-width:360px;padding:24px;border-radius:22px;border:1px solid var(--color-line);background:var(--color-card);box-shadow:0 8px 30px rgb(90 60 40 / .06),0 1px 2px rgb(90 60 40 / .03);font-family:var(--font-sans, Geist, system-ui, sans-serif);}.ds-card h2{margin:0;font-size:14px;font-weight:500;letter-spacing:-.01em;color:var(--color-espresso);}.ds-card dl{margin:8px 0 0;}.ds-card dl div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-top:1px solid var(--color-line);}.ds-card dl div:first-child{border-top:none;}.ds-card dt{font-size:13px;color:var(--color-muted);}.ds-card dd{margin:0;font-size:14px;font-weight:500;color:var(--color-espresso);font-variant-numeric:tabular-nums;}"
+    },
+    {
+      "name": "Floating Nav",
+      "kind": "nav",
+      "refersTo": "nav",
+      "description": "Centred floating pill: logo mark, links with terracotta-ink active state, secondary button.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-brand\" href=\"#\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 32 32\"><circle cx=\"16\" cy=\"16\" r=\"9.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.1\" opacity=\".45\"/><circle cx=\"16\" cy=\"6.5\" r=\"3\" fill=\"#b8775a\" stroke=\"#b8775a\" stroke-width=\"1.1\"/><circle cx=\"25.04\" cy=\"13.06\" r=\"2.1\" fill=\"#fffdfb\" stroke=\"currentColor\" stroke-width=\"1.1\"/><circle cx=\"21.58\" cy=\"23.69\" r=\"2.1\" fill=\"#fffdfb\" stroke=\"currentColor\" stroke-width=\"1.1\"/><circle cx=\"10.42\" cy=\"23.69\" r=\"2.1\" fill=\"#fffdfb\" stroke=\"currentColor\" stroke-width=\"1.1\"/><circle cx=\"6.96\" cy=\"13.06\" r=\"2.1\" fill=\"#fffdfb\" stroke=\"currentColor\" stroke-width=\"1.1\"/></svg>Kitty</a><ul><li><a href=\"#\" aria-current=\"page\">Circles</a></li><li><a href=\"#\">How it works</a></li><li><a href=\"#\">Safety</a></li></ul><button>Connect wallet</button></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:720px;height:56px;padding:6px 6px 6px 8px;border-radius:9999px;border:1px solid var(--color-line);background:rgb(253 250 246 / .9);backdrop-filter:blur(12px);box-shadow:0 6px 24px rgb(90 60 40 / .06),0 1px 1px rgb(90 60 40 / .03);font-family:var(--font-sans, Geist, system-ui, sans-serif);}.ds-nav a{text-decoration:none;}.ds-nav-brand{display:flex;align-items:center;gap:8px;height:44px;padding:0 8px;color:var(--color-espresso);font-size:15px;font-weight:500;letter-spacing:-.02em;}.ds-nav ul{display:flex;gap:2px;margin:0;padding:0;list-style:none;}.ds-nav ul a{display:flex;align-items:center;height:44px;padding:0 12px;border-radius:9999px;font-size:13px;color:var(--color-muted);transition:color .2s;}.ds-nav ul a:hover{color:var(--color-espresso);}.ds-nav ul a[aria-current]{color:var(--color-terracotta-ink);font-weight:500;}.ds-nav a:focus-visible,.ds-nav button:focus-visible{outline:2px solid var(--color-terracotta);outline-offset:3px;}.ds-nav button{height:44px;padding:0 16px;border-radius:9999px;border:1px solid var(--color-line);background:var(--color-card);color:var(--color-espresso);font:500 13px/1 inherit;cursor:pointer;}.ds-nav button:hover{border-color:var(--color-line-strong);}"
+    },
+    {
+      "name": "The Circle",
+      "kind": "custom",
+      "refersTo": "the-circle",
+      "description": "Signature ring: members as points in turn order, cocoa arc for rounds paid out, terracotta halo on the current turn.",
+      "html": "<div class=\"ds-ring\"><svg viewBox=\"0 0 400 400\"><circle cx=\"200\" cy=\"200\" r=\"104\" fill=\"none\" stroke=\"#efe6dd\"/><circle cx=\"200\" cy=\"200\" r=\"150\" fill=\"none\" stroke=\"#e4d7ca\" stroke-width=\"1.25\"/><circle cx=\"200\" cy=\"200\" r=\"150\" fill=\"none\" stroke=\"#8a5a44\" stroke-width=\"2\" stroke-linecap=\"round\" pathLength=\"1\" stroke-dasharray=\"0.4 1\" transform=\"rotate(-90 200 200)\"/><circle cx=\"288.2\" cy=\"321.4\" r=\"28\" fill=\"#f9eee7\" fill-opacity=\".7\" stroke=\"#b8775a\" stroke-opacity=\".6\"/><g font-family=\"Geist, system-ui, sans-serif\" font-size=\"13\" font-weight=\"500\" text-anchor=\"middle\" dominant-baseline=\"central\"><circle cx=\"200\" cy=\"50\" r=\"20\" fill=\"#fffdfb\" stroke=\"#b5852f\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\"/><text x=\"200\" y=\"50\" fill=\"#886526\">1</text><circle cx=\"342.7\" cy=\"153.6\" r=\"20\" fill=\"#e9efe3\" stroke=\"#7c9473\" stroke-width=\"1.5\"/><text x=\"342.7\" y=\"153.6\" fill=\"#5e7156\">2</text><circle cx=\"288.2\" cy=\"321.4\" r=\"20\" fill=\"#e9efe3\" stroke=\"#7c9473\" stroke-width=\"1.5\"/><text x=\"288.2\" y=\"321.4\" fill=\"#5e7156\">3</text><circle cx=\"111.8\" cy=\"321.4\" r=\"20\" fill=\"#fffdfb\" stroke=\"#b5852f\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\"/><text x=\"111.8\" y=\"321.4\" fill=\"#886526\">4</text><circle cx=\"57.3\" cy=\"153.6\" r=\"20\" fill=\"#e9efe3\" stroke=\"#7c9473\" stroke-width=\"1.5\"/><text x=\"57.3\" y=\"153.6\" fill=\"#5e7156\">5</text></g><text x=\"200\" y=\"196\" text-anchor=\"middle\" font-family=\"Geist, system-ui, sans-serif\" font-size=\"36\" font-weight=\"300\" letter-spacing=\"-1\" fill=\"#2b211c\">500</text><text x=\"200\" y=\"226\" text-anchor=\"middle\" font-family=\"Geist, system-ui, sans-serif\" font-size=\"13\" fill=\"#7a6a60\">goes to Member 3</text></svg></div>",
+      "css": ".ds-ring{width:100%;max-width:320px;aspect-ratio:1;}.ds-ring svg{width:100%;height:100%;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Circle",
+    "overview": "Kitty is a ring of people taking turns, so the interface is a ring drawn in thin lines on warm paper. Everything floats: cards, pills and the navigation hover over a cream ground marked with a faint dotted grid, held up by wide, warm, barely-there shadows. Nothing is heavy. Type is small and refined, numerals are tabular, strokes are one or two pixels, and colour arrives only as soft tints that carry meaning.\n\nThe density is low on purpose. A member opening a link from the group chat should see, in one breath, whose turn it is, who has paid and how long is left, then read calmly downward into protection and money. Space does the organising that rules and boxes would do elsewhere; the hairline border and the soft shadow are the only structure most surfaces need.\n\nThe palette is warm and earthy: espresso text, cocoa for settled things and primary action, terracotta for \"now\", and sage, honey and clay as the three states of a payment. Every text pairing meets WCAG AA; where a requested hue was too light for small text, a darker \"ink\" shade of the same hue carries the words and the original hue stays on marks and strokes.",
+    "keyCharacteristics": [
+      "Warm cream ground with a 20px dotted grid; surfaces float above it.",
+      "Very rounded cards (22px) and fully rounded everything else: pills, chips, buttons, nav, focus rings.",
+      "Hairline borders and wide, warm, low-opacity shadows; no hard edges, no hard offsets.",
+      "Geist throughout, medium for headings with tight tracking, light for big numerals.",
+      "Colour is semantic and soft: tinted pills, never loud blocks.",
+      "Plain words and tabular numerals; amounts written as \"100 KUSD\"."
+    ],
+    "rules": [
+      {
+        "name": "The Ink Rule",
+        "body": "A hue that is too light for small text never carries words. Text uses the `-ink` shade on its own tint (terracotta-ink, badge-ink, paid-ink, pending-ink, missed-ink); the base hue is reserved for dots, strokes, halos and borders.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Meanings Rule",
+        "body": "Sage, honey and clay mean paid, pending and missed (and the circle states that map onto them). They never mean gain or loss, up or down, and they are never decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Present Tense Rule",
+        "body": "Terracotta marks what is happening now: the current turn, the current page, the focused element. Cocoa marks what is settled. Do not swap them.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every number that can change (amounts, counts, countdowns, round numbers) is set with tabular numerals so live updates never shift the layout.",
+        "section": "typography"
+      },
+      {
+        "name": "The Small Voice Rule",
+        "body": "Running text stays between 12px and 15px. Size is reserved for the heading and the one hero numeral per card.",
+        "section": "typography"
+      },
+      {
+        "name": "The Warm Float Rule",
+        "body": "Shadows are wide, low-opacity and warm-tinted. No grey or black shadows, no hard offset shadows, no shadow without a hairline border beside it.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** put every surface on the cream dotted ground and give it a hairline border plus a warm Float shadow.",
+      "**Do** use the `-ink` shade for any text on a tint, and keep base hues for dots, strokes and borders.",
+      "**Do** set every changing number with tabular numerals and write amounts as \"100 KUSD\".",
+      "**Do** keep text between 12px and 15px in muted, with only the heading and one hero numeral per card large.",
+      "**Do** use terracotta only for the present (current turn, active link, focus) and cocoa for settled progress and the primary action.",
+      "**Do** keep targets at 44px minimum and use the global terracotta focus ring.",
+      "**Do** keep motion to one entrance and gentle eases (ease-out-expo), and honour reduced motion."
+    ],
+    "donts": [
+      "**Don't** use sage, honey or clay for gain, loss or decoration; they mean paid, pending and missed.",
+      "**Don't** fill large areas with status colour; status lives in tinted pills and small marks.",
+      "**Don't** use grey or black shadows or hard offset shadows.",
+      "**Don't** introduce a serif face or a second sans; Geist and Geist Mono (addresses only) are the whole family.",
+      "**Don't** add radii other than 22px cards and fully rounded pills.",
+      "**Don't** use crypto jargon in the interface (\"contract\", \"invoke\", \"bps\"); say \"Pay this round\", \"Protected\", \"Your turn\"."
+    ]
+  }
+}

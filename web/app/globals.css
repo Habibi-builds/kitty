@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+/*
+ * Kitty design tokens. Every colour, radius and shadow in the app comes from
+ * here. Text shades marked "ink" are the brief's hues darkened just enough to
+ * pass WCAG AA (4.5:1) for small text on their backgrounds.
+ */
+@theme {
+  /* Ground and surfaces */
+  --color-cream: #f7f2ec;
+  --color-dot: #e6d9cc;
+  --color-surface: #fdfaf6; /* nav, chips */
+  --color-card: #fffdfb;
+  --color-line: #efe6dd; /* hairline borders */
+  --color-line-strong: #e4d7ca;
+
+  /* Text */
+  --color-espresso: #2b211c;
+  --color-muted: #7a6a60;
+
+  /* Accents */
+  --color-terracotta: #b8775a; /* marks and strokes */
+  --color-terracotta-ink: #985c41; /* text: 4.67:1 on its tint, 5.1:1 on surface */
+  --color-terracotta-tint: #f9eee7;
+  --color-cocoa: #8a5a44; /* primary button */
+  --color-cocoa-hover: #74483a;
+
+  /* Badge (sage) */
+  --color-badge: #e3eadb;
+  --color-badge-ink: #596d4e;
+
+  /* Status: paid (sage), pending (honey), missed (clay) */
+  --color-paid: #7c9473;
+  --color-paid-tint: #e9efe3;
+  --color-paid-ink: #5e7156;
+  --color-pending: #c9973f;
+  --color-pending-mark: #b5852f; /* 3:1 as a graphic on cards */
+  --color-pending-tint: #f6ecd8;
+  --color-pending-ink: #886526;
+  --color-missed: #b5573f;
+  --color-missed-tint: #f6e3dc;
+  --color-missed-ink: #a44f39;
+
+  /* Shape and depth */
+  --radius-card: 22px;
+  --shadow-float: 0 8px 30px rgb(90 60 40 / 0.06), 0 1px 2px rgb(90 60 40 / 0.03);
+  --shadow-nav: 0 6px 24px rgb(90 60 40 / 0.06), 0 1px 1px rgb(90 60 40 / 0.03);
+  --shadow-pop: 0 14px 40px rgb(90 60 40 / 0.1), 0 2px 6px rgb(90 60 40 / 0.05);
+
+  /* Type */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --tracking-display: -0.03em;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  color-scheme: light;
+  --dot-size: 1px;
+  --dot-gap: 20px;
+}
+
+html {
+  background-color: var(--color-cream);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  color: var(--color-espresso);
+  font-family: var(--font-sans);
+  /* Faint dotted grid */
+  background-color: var(--color-cream);
+  background-image: radial-gradient(
+    circle at center,
+    var(--color-dot) var(--dot-size),
+    transparent calc(var(--dot-size) + 0.5px)
+  );
+  background-size: var(--dot-gap) var(--dot-gap);
+  background-position: center top;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-terracotta-tint);
+  color: var(--color-espresso);
+}
+
+/* One focus style everywhere: a soft terracotta ring with a cream gap. */
+:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 3px;
+  border-radius: 9999px;
+}
+
+a {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+/* Quiet scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Skeleton shimmer */
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-line) 0%,
+    #f7efe7 50%,
+    var(--color-line) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+/* The ring's single entrance: its stroke draws in once. */
+@keyframes draw-ring {
+  from {
+    stroke-dashoffset: var(--ring-length);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ring-draw {
+  stroke-dasharray: var(--ring-length);
+  animation: draw-ring 1.4s var(--ease-out-expo) both;
+}
+
+@keyframes live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(124 148 115 / 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgb(124 148 115 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(124 148 115 / 0);
+  }
+}
+.live-dot {
+  animation: live-pulse 2.4s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .live-dot {
+    animation: none;
+  }
+}
