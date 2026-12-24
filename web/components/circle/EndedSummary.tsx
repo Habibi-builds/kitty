@@ -45,9 +45,35 @@ function outcomeSentences(circle: CircleView): string[] {
   return out;
 }
 
+/**
+ * How a completed circle closed, following the contract's rules:
+ * a missed payment is covered from that member's own deposit first, and the
+ * protection pool is shared among members who never missed, or among
+ * everyone if every member missed at least once.
+ */
+function completedSentence(circle: CircleView): string {
+  const n = circle.members.length;
+  const missed = circle.members.filter((m) => m.missedCount > 0);
+  const clean = circle.members.filter((m) => m.missedCount === 0);
+  const parts = [`All ${n} turns were paid out.`];
+  if (missed.length === 0) {
+    parts.push("Nobody missed a payment, so everyone got their deposit back and the protection pool was shared equally.");
+    return parts.join(" ");
+  }
+  const who = joinNames(missed.map((m) => memberName(m.turn)));
+  parts.push(
+    `${who} missed ${missed.length === 1 ? "a payment" : "payments"}, covered first from ${missed.length === 1 ? "their own deposit" : "their own deposits"}; whatever was left of each deposit went back to its owner.`,
+  );
+  parts.push(
+    clean.length === 0
+      ? "Every member missed at least once, so the protection pool was shared equally among everyone."
+      : `The protection pool was shared among the members who never missed: ${joinNames(clean.map((m) => memberName(m.turn)))}.`,
+  );
+  return parts.join(" ");
+}
+
 /** A calm account of how an ended circle closed and where the money went. */
 export function EndedSummary({ circle }: { circle: CircleView }) {
-  const n = circle.members.length;
   const wound = circle.status === "WoundDown";
   const nonPayers = circle.members.filter((m) => !m.paidThisRound).map((m) => memberName(m.turn));
   const outcome = outcomeSentences(circle);
@@ -73,10 +99,7 @@ export function EndedSummary({ circle }: { circle: CircleView }) {
           {outcome.length > 0 && <p className="text-espresso">{outcome.join(" ")}</p>}
         </div>
       ) : (
-        <p className="mt-2 text-[13px] leading-relaxed text-muted">
-          All {n} turns were paid out. Everyone got their deposit back, and the protection pool was shared among
-          the members who never missed a payment.
-        </p>
+        <p className="mt-2 text-[13px] leading-relaxed text-muted">{completedSentence(circle)}</p>
       )}
 
       <ul className="mt-5 divide-y divide-line border-t border-line" aria-label="Money in and out per member">
