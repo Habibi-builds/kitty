@@ -14,3 +14,6 @@ test_snapshots/
 # Environment files: never commit secrets; the example file is safe
 .env*
 !.env.example
+
+# Vercel CLI link (holds project ids, never commit)
+.vercel
