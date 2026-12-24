@@ -1,6 +1,7 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ArrowUpRight, Check } from "lucide-react";
 import { useCircle, useNowSecs } from "@/lib/use-circle";
 import { currentTurn, isEnded, memberTone } from "@/lib/circle-state";
@@ -17,6 +18,9 @@ import { MoneyCard } from "./MoneyCard";
 import { EndedSummary } from "./EndedSummary";
 import { CircleNotFound, CircleOffline, CircleSkeleton } from "./CircleStates";
 import { useActionRun, YourPart } from "./YourPart";
+import { TryGuide, useTryTicks } from "./TryGuide";
+import { isTryCircle, readSkip } from "@/lib/try";
+import { loadTryToken, saveTryToken } from "@/lib/try-links";
 
 const DEV = process.env.NODE_ENV === "development";
 
@@ -61,12 +65,24 @@ function CircleLoaded({
   // Ended circles have nothing left to do; sample data is never on the network.
   const showYourPart = !ended && !sample;
   const yourPart = showYourPart && <YourPart circle={circle} wallet={wallet} nowSecs={nowSecs} run={run} />;
+
+  // Try circles: the ?try= link token (or the one this browser remembered)
+  // words the guide and lets the helpers honour the skip choice.
+  const isTry = !sample && isTryCircle(circle);
+  const urlToken = useSearchParams().get("try");
+  const [storedToken] = useState(() => (isTry ? loadTryToken(circle.id) : null));
+  const token = isTry ? (urlToken ?? storedToken) : null;
+  useEffect(() => {
+    if (isTry && urlToken) saveTryToken(circle.id, urlToken);
+  }, [isTry, urlToken, circle.id]);
+  useTryTicks(circle.id, token, isTry && !ended, refresh);
   const [selected, setSelected] = useState<number>(() => currentTurn(circle) ?? 0);
   const safeSelected = Math.min(selected, circle.members.length - 1);
 
   return (
     <div className="mx-auto w-full max-w-[1080px] px-4 pt-10 pb-16 sm:px-6 sm:pt-16">
       <CircleHeader circle={circle} reconnecting={reconnecting} sample={sample} you={you} />
+      {isTry && <TryGuide circle={circle} skip={readSkip(token)} you={you === 0} nowSecs={nowSecs} />}
 
       <div className="mt-10 grid items-start gap-5 lg:grid-cols-12">
         <div className="flex flex-col gap-5 lg:col-span-7">

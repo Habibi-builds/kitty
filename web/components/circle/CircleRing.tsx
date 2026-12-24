@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef, type KeyboardEvent } from "react";
+import { nameOf } from "@/lib/try";
 import { Check } from "lucide-react";
 import type { CircleView } from "@/lib/kitty";
 import { currentTurn, isEnded, memberStateLabel, memberTone, pot, type MemberTone } from "@/lib/circle-state";
-import { formatKusd, memberName } from "@/lib/format";
+import { formatKusd } from "@/lib/format";
 
 const VIEW = 400;
 const CENTER = VIEW / 2;
@@ -125,7 +126,7 @@ export function CircleRing({
           const isSelected = selected === i;
           const isYou = you === i;
           const label = [
-            `${memberName(i)}${isYou ? " (you)" : ""}, turn ${i + 1}`,
+            `${nameOf(circle, i)}${isYou ? " (you)" : ""}, turn ${i + 1}`,
             isTurn ? "their turn now" : null,
             memberStateLabel(circle, m),
             m.received ? "already received their pot" : null,
@@ -239,7 +240,7 @@ function RingCentre({ circle }: { circle: CircleView }) {
         <span className="ml-1 text-[14px] font-normal tracking-normal text-muted">KUSD</span>
       </p>
       <p className={small}>
-        goes to <span className="font-medium text-terracotta-ink">{memberName(circle.round)}</span>
+        goes to <span className="font-medium text-terracotta-ink">{nameOf(circle, circle.round)}</span>
       </p>
     </>
   );

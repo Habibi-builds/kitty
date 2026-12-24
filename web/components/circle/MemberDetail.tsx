@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { nameOf } from "@/lib/try";
 import { Check, Copy } from "lucide-react";
 import type { CircleView } from "@/lib/kitty";
 import { currentTurn, isEnded, memberStateLabel, memberTone } from "@/lib/circle-state";
-import { formatKusd, formatKusdExact, memberName, shortAddress } from "@/lib/format";
+import { formatKusd, formatKusdExact, shortAddress } from "@/lib/format";
 import { Card, Chip } from "@/components/ui";
 
 /** Details for the member picked on the ring. */
@@ -42,11 +43,11 @@ export function MemberDetail({ circle, turn, you = null }: { circle: CircleView;
   })();
 
   return (
-    <Card aria-label={`${memberName(turn)} details`} aria-live="polite" className="p-5 sm:p-6">
+    <Card aria-label={`${nameOf(circle, turn)} details`} aria-live="polite" className="p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-[16px] font-medium tracking-[-0.02em] text-espresso">{memberName(turn)}</h3>
+            <h3 className="text-[16px] font-medium tracking-[-0.02em] text-espresso">{nameOf(circle, turn)}</h3>
             {you === turn && (
               <span className="inline-flex h-[18px] items-center rounded-full bg-espresso px-1.5 text-[10px] leading-none font-medium text-white">
                 You
@@ -63,7 +64,7 @@ export function MemberDetail({ circle, turn, you = null }: { circle: CircleView;
         <button
           type="button"
           onClick={copy}
-          aria-label={copied ? "Address copied" : `Copy ${memberName(turn)}'s address`}
+          aria-label={copied ? "Address copied" : `Copy ${nameOf(circle, turn)}'s address`}
           className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-card text-muted transition-colors duration-200 hover:border-line-strong hover:text-espresso"
         >
           {copied ? <Check className="size-4 text-paid-ink" strokeWidth={2} /> : <Copy className="size-4" strokeWidth={1.6} />}

@@ -1,7 +1,8 @@
 import { Check } from "lucide-react";
+import { nameOf } from "@/lib/try";
 import type { CircleView } from "@/lib/kitty";
 import { currentTurn, isEnded, pot, turnFee } from "@/lib/circle-state";
-import { formatKusd, formatPercent, memberName } from "@/lib/format";
+import { formatKusd, formatPercent } from "@/lib/format";
 import { Card, Row } from "@/components/ui";
 
 /** Where the money is: this round's pot, the protection pool, and each turn's fee. */
@@ -42,7 +43,7 @@ export function MoneyCard({ circle }: { circle: CircleView }) {
             >
               <span className={`flex items-center gap-2 ${isTurn ? "font-medium text-terracotta-ink" : "text-muted"}`}>
                 <span className="tabular w-[52px] shrink-0">Turn {i + 1}</span>
-                <span className={isTurn ? "" : "text-espresso"}>{memberName(i)}</span>
+                <span className={isTurn ? "" : "text-espresso"}>{nameOf(circle, i)}</span>
                 {done && (
                   <span className="flex items-center gap-1 text-[12px] text-paid-ink">
                     <Check className="size-3" strokeWidth={2.4} aria-hidden="true" />

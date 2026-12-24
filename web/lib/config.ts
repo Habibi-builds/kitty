@@ -25,6 +25,33 @@ export const config = {
   },
   /** The test-money faucet: how much one request gives, and how often. */
   faucet: { amount: 1_000, everyMs: 60 * 60 * 1000 },
+  /**
+   * "Try a 3-minute circle": the visitor plus two helper members run by the
+   * server. Public addresses only; their secret keys live in .env.local.
+   */
+  try: {
+    organizer: "GDTPJQW3NGFBIS2BFCMAIB5Y36QZUBT4TTFLDGUBE34WZSNF2BPM3LZC",
+    helperA: "GDYXFFLGXNQOH6GOB6PT2XNIL3CZELN7V3XEJXFT6XS7XABBGFLIS2SW",
+    helperB: "GDIYRJQCJ4TTCYRWYPBZMCPN3YWOWH2DMJFL3Z7A5ODDXXPIY472XTHB",
+    /** 100 KUSD in the token's smallest unit. */
+    contribution: BigInt(100) * BigInt(10) ** BigInt(7),
+    feesBps: [400, 200, 0],
+    roundSecs: 60,
+    graceSecs: 30,
+    /** The visitor needs a deposit plus round 1 before their pot arrives. */
+    visitorNeedsKusd: 200,
+    /** One try circle per wallet per 10 minutes. */
+    perAddressSecs: 10 * 60,
+    /** At most this many unfinished try circles from the last hour at once. */
+    maxOpen: 5,
+    /** At most this many new try circles per hour, across everyone. */
+    maxPerHour: 30,
+    /** Helpers leave a circle nobody joined within 15 minutes, getting their deposits back. */
+    staleFormingSecs: 15 * 60,
+    /** Helpers get topped up from the issuer when they fall below this (KUSD). */
+    helperMinKusd: 1_000,
+    helperTopUpKusd: 5_000,
+  },
   /** How often the circle page re-reads the chain. */
   pollMs: 10_000,
   /** Circle shown by default (the on-chain demo). */

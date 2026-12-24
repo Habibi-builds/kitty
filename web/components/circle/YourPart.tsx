@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useState, type ReactNode } from "react";
+import { nameOf } from "@/lib/try";
 import { ArrowUpRight, CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import type { CircleView } from "@/lib/kitty";
 import { allPaid, currentTurn, pot, readyToPayOut } from "@/lib/circle-state";
-import { formatKusd, memberName } from "@/lib/format";
+import { formatKusd } from "@/lib/format";
 import { config } from "@/lib/config";
 import { runCircleAction, txUrl, type ActionPhase, type CircleAction } from "@/lib/actions";
 import { connect, refreshAccount, signWithWallet, type WalletSnapshot } from "@/lib/wallet";
@@ -102,7 +103,7 @@ export function YourPart({
   const kusd = wallet.account?.kusd;
   const short = (canJoin || canPay) && !!wallet.account && (kusd === null || (kusd ?? BigInt(0)) < circle.contribution);
 
-  const payOutTo = recipient ? (recipient.address === wallet.address ? "you" : memberName(turn!)) : "";
+  const payOutTo = recipient ? (recipient.address === wallet.address ? "you" : nameOf(circle, turn!)) : "";
 
   return (
     <Card aria-labelledby="your-part-title" className="p-5 sm:p-6">
@@ -136,7 +137,7 @@ export function YourPart({
         <>
           <p className="mt-2 text-[13px] leading-snug text-muted">
             {you
-              ? `You're ${memberName(youIndex)}, turn ${youIndex + 1} of ${n}.`
+              ? `You're ${nameOf(circle, youIndex)}, turn ${youIndex + 1} of ${n}.`
               : "This wallet isn't one of this circle's members, so there's nothing for you to pay."}
           </p>
 
@@ -188,7 +189,7 @@ export function YourPart({
                 the pot.{" "}
                 {turn === youIndex
                   ? `This round the pot of ${formatKusd(pot(circle))} comes to you.`
-                  : `This round it goes to ${memberName(turn!)}.`}
+                  : `This round it goes to ${nameOf(circle, turn!)}.`}
               </p>
               {short && (
                 <div className="mt-3">

@@ -1,13 +1,8 @@
 import Link from "next/link";
 import { KittyMark } from "./KittyMark";
 import { WalletButton } from "./WalletButton";
-import { config } from "@/lib/config";
-
-const links = [
-  { href: `/circle/${config.demoCircleId}`, label: "Circles", active: true },
-  { href: "/how-it-works", label: "How it works", active: false },
-  { href: "/safety", label: "Safety", active: false },
-];
+import { Suspense } from "react";
+import { NavLinks, NavLinksView } from "./NavLinks";
 
 /** Floating pill navigation, centred at the top of every page. */
 export function Nav() {
@@ -18,30 +13,16 @@ export function Nav() {
         className="mx-auto flex h-14 max-w-[720px] items-center justify-between gap-2 rounded-full border border-line bg-surface/90 py-1.5 pr-1.5 pl-2 shadow-nav backdrop-blur-md"
       >
         <Link
-          href={`/circle/${config.demoCircleId}`}
+          href="/"
           className="flex h-11 items-center gap-2 rounded-full px-2 text-espresso"
         >
           <KittyMark />
           <span className="text-[15px] font-medium tracking-[-0.02em]">Kitty</span>
         </Link>
 
-        <ul className="flex items-center gap-0.5 text-[13px]">
-          {links.map((l) => (
-            <li key={l.label} className={l.active ? "" : "hidden sm:block"}>
-              <Link
-                href={l.href}
-                aria-current={l.active ? "page" : undefined}
-                className={`flex h-11 items-center rounded-full px-3 transition-colors duration-200 ${
-                  l.active
-                    ? "font-medium text-terracotta-ink"
-                    : "text-muted hover:text-espresso"
-                }`}
-              >
-                {l.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <Suspense fallback={<NavLinksView path="" />}>
+          <NavLinks />
+        </Suspense>
 
         <WalletButton />
       </nav>

@@ -1,6 +1,7 @@
 import { useId } from "react";
+import { nameOf } from "@/lib/try";
 import type { CircleView, MemberView } from "@/lib/kitty";
-import { formatKusd, formatKusdExact, memberName, shortAddress } from "@/lib/format";
+import { formatKusd, formatKusdExact, shortAddress } from "@/lib/format";
 import { Card, Chip } from "@/components/ui";
 
 function joinNames(names: string[]): string {
@@ -30,17 +31,17 @@ function outcomeSentences(circle: CircleView): string[] {
     );
   if (sameShape) {
     out.push(
-      `${joinNames(behind.map((m) => memberName(m.turn)))} each got back ${formatKusd(behind[0].totalReceived)} of the ${formatKusd(behind[0].totalPaidIn)} they put in.`,
+      `${joinNames(behind.map((m) => nameOf(circle, m.turn)))} each got back ${formatKusd(behind[0].totalReceived)} of the ${formatKusd(behind[0].totalPaidIn)} they put in.`,
     );
   } else {
     for (const m of behind) {
-      out.push(`${memberName(m.turn)} got back ${formatKusd(m.totalReceived)} of the ${formatKusd(m.totalPaidIn)} they put in.`);
+      out.push(`${nameOf(circle, m.turn)} got back ${formatKusd(m.totalReceived)} of the ${formatKusd(m.totalPaidIn)} they put in.`);
     }
   }
 
   // Members who missed payments and still came out ahead.
   for (const m of circle.members.filter((x) => x.missedCount > 0 && net(x) > ZERO)) {
-    out.push(`${memberName(m.turn)} left with ${formatKusd(net(m))} more than they put in.`);
+    out.push(`${nameOf(circle, m.turn)} left with ${formatKusd(net(m))} more than they put in.`);
   }
   return out;
 }
@@ -60,14 +61,14 @@ function completedSentence(circle: CircleView): string {
     parts.push("Nobody missed a payment, so everyone got their deposit back and the protection pool was shared equally.");
     return parts.join(" ");
   }
-  const who = joinNames(missed.map((m) => memberName(m.turn)));
+  const who = joinNames(missed.map((m) => nameOf(circle, m.turn)));
   parts.push(
     `${who} missed ${missed.length === 1 ? "a payment" : "payments"}, covered first from ${missed.length === 1 ? "their own deposit" : "their own deposits"}; whatever was left of each deposit went back to its owner.`,
   );
   parts.push(
     clean.length === 0
       ? "Every member missed at least once, so the protection pool was shared equally among everyone."
-      : `The protection pool was shared among the members who never missed: ${joinNames(clean.map((m) => memberName(m.turn)))}.`,
+      : `The protection pool was shared among the members who never missed: ${joinNames(clean.map((m) => nameOf(circle, m.turn)))}.`,
   );
   return parts.join(" ");
 }
@@ -75,7 +76,7 @@ function completedSentence(circle: CircleView): string {
 /** A calm account of how an ended circle closed and where the money went. */
 export function EndedSummary({ circle }: { circle: CircleView }) {
   const wound = circle.status === "WoundDown";
-  const nonPayers = circle.members.filter((m) => !m.paidThisRound).map((m) => memberName(m.turn));
+  const nonPayers = circle.members.filter((m) => !m.paidThisRound).map((m) => nameOf(circle, m.turn));
   const outcome = outcomeSentences(circle);
   // Rendered twice (phone and desktop placements), so the heading id must be unique.
   const titleId = useId();
@@ -109,7 +110,7 @@ export function EndedSummary({ circle }: { circle: CircleView }) {
             <li key={m.address} className="flex items-center justify-between gap-3 py-3">
               <div className="min-w-0">
                 <p className="text-[13px] font-medium text-espresso">
-                  {memberName(m.turn)}
+                  {nameOf(circle, m.turn)}
                   {m.missedCount > 0 && (
                     <span className="ml-2 text-[12px] font-normal text-missed-ink">
                       missed {m.missedCount}
