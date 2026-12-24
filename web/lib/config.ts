@@ -52,6 +52,17 @@ export const config = {
     helperMinKusd: 1_000,
     helperTopUpKusd: 5_000,
   },
+  /** The public website, for links the bot sends. */
+  siteUrl: "https://kitty-nine-amber.vercel.app",
+  /**
+   * The Telegram bot. It pays out rounds that are ready (anyone may) from its
+   * own account, which holds testnet XLM for fees only; its secret lives in
+   * .env.local / Vercel env vars as KITTY_BOT_SECRET.
+   */
+  bot: {
+    telegramUsername: "usekittybot",
+    address: "GCCTQDNGGFCT2W7OCVTYMXFNFNSNJY27M7NYTWLGBK43YAKSJPICBRJ4",
+  },
   /** How often the circle page re-reads the chain. */
   pollMs: 10_000,
   /** Circle shown by default (the on-chain demo). */

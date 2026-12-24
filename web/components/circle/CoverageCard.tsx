@@ -2,6 +2,7 @@ import { ShieldCheck } from "lucide-react";
 import type { CircleView } from "@/lib/kitty";
 import { formatKusd, formatPercent } from "@/lib/format";
 import { Card } from "@/components/ui";
+import { coverageSentence } from "@/lib/circle-words";
 
 /** "30% protected": a large thin arc and one plain sentence. */
 export function CoverageCard({ circle }: { circle: CircleView }) {
@@ -13,10 +14,7 @@ export function CoverageCard({ circle }: { circle: CircleView }) {
     .filter((m) => m.received)
     .reduce((sum, m) => sum + m.deposit, BigInt(0));
 
-  const sentence =
-    receivedCount === 0
-      ? "Nobody has been paid yet, so nothing is at risk."
-      : `If members who already got paid stop paying, ${pctText} of what they still owe is covered.`;
+  const sentence = coverageSentence(circle);
 
   // Semicircle from left to right over the top.
   const arc = "M 20 120 A 100 100 0 0 1 220 120";

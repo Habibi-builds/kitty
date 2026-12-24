@@ -18,6 +18,7 @@ export const issuerKey = () => keyFor("KITTY_ISSUER_SECRET", config.token.issuer
 export const organizerKey = () => keyFor("KITTY_TRY_ORGANIZER_SECRET", config.try.organizer);
 export const helperAKey = () => keyFor("KITTY_HELPER_A_SECRET", config.try.helperA);
 export const helperBKey = () => keyFor("KITTY_HELPER_B_SECRET", config.try.helperB);
+export const botKey = () => keyFor("KITTY_BOT_SECRET", config.bot.address);
 
 /** A signing function for one of the server's own accounts. */
 export function signerFor(kp: Keypair) {

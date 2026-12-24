@@ -1,82 +1,14 @@
 import { useId } from "react";
 import { nameOf } from "@/lib/try";
-import type { CircleView, MemberView } from "@/lib/kitty";
+import { completedSentence, net, outcomeSentences, woundDownSentences } from "@/lib/circle-words";
+import type { CircleView } from "@/lib/kitty";
 import { formatKusd, formatKusdExact, shortAddress } from "@/lib/format";
 import { Card, Chip } from "@/components/ui";
-
-function joinNames(names: string[]): string {
-  if (names.length <= 1) return names[0] ?? "";
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-}
-
-const net = (m: MemberView) => m.totalReceived - m.totalPaidIn;
-const ZERO = BigInt(0);
-
-/**
- * Outcome sentences built from the numbers, so the prose can never promise
- * more than the rows below it show.
- */
-function outcomeSentences(circle: CircleView): string[] {
-  const out: string[] = [];
-
-  // Members who never missed but came out behind, grouped when equal.
-  const behind = circle.members.filter((m) => m.missedCount === 0 && net(m) < ZERO);
-  const sameShape =
-    behind.length > 1 &&
-    // Compare as displayed: a 1-unit rounding remainder must not split the group.
-    behind.every(
-      (m) =>
-        formatKusd(m.totalPaidIn) === formatKusd(behind[0].totalPaidIn) &&
-        formatKusd(m.totalReceived) === formatKusd(behind[0].totalReceived),
-    );
-  if (sameShape) {
-    out.push(
-      `${joinNames(behind.map((m) => nameOf(circle, m.turn)))} each got back ${formatKusd(behind[0].totalReceived)} of the ${formatKusd(behind[0].totalPaidIn)} they put in.`,
-    );
-  } else {
-    for (const m of behind) {
-      out.push(`${nameOf(circle, m.turn)} got back ${formatKusd(m.totalReceived)} of the ${formatKusd(m.totalPaidIn)} they put in.`);
-    }
-  }
-
-  // Members who missed payments and still came out ahead.
-  for (const m of circle.members.filter((x) => x.missedCount > 0 && net(x) > ZERO)) {
-    out.push(`${nameOf(circle, m.turn)} left with ${formatKusd(net(m))} more than they put in.`);
-  }
-  return out;
-}
-
-/**
- * How a completed circle closed, following the contract's rules:
- * a missed payment is covered from that member's own deposit first, and the
- * protection pool is shared among members who never missed, or among
- * everyone if every member missed at least once.
- */
-function completedSentence(circle: CircleView): string {
-  const n = circle.members.length;
-  const missed = circle.members.filter((m) => m.missedCount > 0);
-  const clean = circle.members.filter((m) => m.missedCount === 0);
-  const parts = [`All ${n} turns were paid out.`];
-  if (missed.length === 0) {
-    parts.push("Nobody missed a payment, so everyone got their deposit back and the protection pool was shared equally.");
-    return parts.join(" ");
-  }
-  const who = joinNames(missed.map((m) => nameOf(circle, m.turn)));
-  parts.push(
-    `${who} missed ${missed.length === 1 ? "a payment" : "payments"}, covered first from ${missed.length === 1 ? "their own deposit" : "their own deposits"}; whatever was left of each deposit went back to its owner.`,
-  );
-  parts.push(
-    clean.length === 0
-      ? "Every member missed at least once, so the protection pool was shared equally among everyone."
-      : `The protection pool was shared among the members who never missed: ${joinNames(clean.map((m) => nameOf(circle, m.turn)))}.`,
-  );
-  return parts.join(" ");
-}
 
 /** A calm account of how an ended circle closed and where the money went. */
 export function EndedSummary({ circle }: { circle: CircleView }) {
   const wound = circle.status === "WoundDown";
-  const nonPayers = circle.members.filter((m) => !m.paidThisRound).map((m) => nameOf(circle, m.turn));
+  const woundText = woundDownSentences(circle);
   const outcome = outcomeSentences(circle);
   // Rendered twice (phone and desktop placements), so the heading id must be unique.
   const titleId = useId();
@@ -89,14 +21,8 @@ export function EndedSummary({ circle }: { circle: CircleView }) {
 
       {wound ? (
         <div className="mt-2 space-y-2 text-[13px] leading-relaxed text-muted">
-          <p>
-            In round {circle.round + 1}, {joinNames(nonPayers) || "a member"} didn&rsquo;t pay, and neither
-            their deposit nor the protection pool could cover it. So the circle closed early.
-          </p>
-          <p>
-            What it still held was shared by rule among the members who never missed, in proportion to what
-            each was still owed.
-          </p>
+          <p>{woundText[0]}</p>
+          <p>{woundText[1]}</p>
           {outcome.length > 0 && <p className="text-espresso">{outcome.join(" ")}</p>}
         </div>
       ) : (
@@ -129,7 +55,7 @@ export function EndedSummary({ circle }: { circle: CircleView }) {
               </div>
               {/* Neutral on purpose: sage and clay mean paid and missed, not gain and loss. */}
               <Chip className="tabular" title={formatKusdExact(diff)}>
-                {diff === ZERO ? "Even" : formatKusd(diff, { signed: true })}
+                {diff === BigInt(0) ? "Even" : formatKusd(diff, { signed: true })}
               </Chip>
             </li>
           );

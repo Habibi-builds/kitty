@@ -61,6 +61,44 @@ export async function readCircle(id: number): Promise<CircleView> {
   }
 }
 
+/**
+ * Read many circles in one request (the bot's tick). Circles with no live
+ * entry are simply left out of the result. Throws CircleReadError("network").
+ */
+export async function readCircles(ids: number[]): Promise<Map<number, CircleView>> {
+  const out = new Map<number, CircleView>();
+  const unique = [...new Set(ids)];
+  const contract = new Address(config.kittyContractId).toScAddress();
+  // getLedgerEntries takes at most 200 keys per call.
+  for (let i = 0; i < unique.length; i += 200) {
+    const batch = unique.slice(i, i + 200);
+    const byKey = new Map(batch.map((id) => [circleKey(id).toXdr("base64"), id]));
+    const keys = batch.map((id) =>
+      xdr.LedgerKey.contractData(
+        new xdr.LedgerKeyContractData({ contract, key: circleKey(id), durability: xdr.ContractDataDurability.persistent }),
+      ),
+    );
+    let res: rpc.Api.GetLedgerEntriesResponse;
+    try {
+      res = await rpcServer().getLedgerEntries(...keys);
+    } catch (e) {
+      throw new CircleReadError("network", e instanceof Error ? e.message : String(e));
+    }
+    for (const entry of res.entries) {
+      if (entry.val.type !== "contractData") continue;
+      const data = entry.val.contractData;
+      const id = byKey.get(data.key.toXdr("base64"));
+      if (id === undefined) continue;
+      try {
+        out.set(id, toView(id, decodeCircle(data.val), entry.lastModifiedLedgerSeq ?? 0));
+      } catch {
+        /* an entry that doesn't decode is skipped, not fatal for the others */
+      }
+    }
+  }
+  return out;
+}
+
 /** The slower way in: simulate get_circle. Used only when the direct read finds nothing. */
 async function readBySimulation(id: number, first: unknown): Promise<CircleView> {
   let tx;

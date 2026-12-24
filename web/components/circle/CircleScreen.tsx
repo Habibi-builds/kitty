@@ -18,6 +18,7 @@ import { MoneyCard as Money } from "./MoneyCard";
 import { EndedSummary as Ended } from "./EndedSummary";
 import { CircleNotFound, CircleOffline, CircleSkeleton } from "./CircleStates";
 import { useActionRun, YourPart } from "./YourPart";
+import { TelegramCard as Telegram } from "./TelegramCard";
 import { TryGuide, useTryTicks } from "./TryGuide";
 import { isTryCircle, readSkip } from "@/lib/try";
 import { loadTryToken, saveTryToken } from "@/lib/try-links";
@@ -34,6 +35,7 @@ const MemberDetail = memo(Detail);
 const CoverageCard = memo(Coverage);
 const MoneyCard = memo(Money);
 const EndedSummary = memo(Ended);
+const TelegramCard = memo(Telegram);
 
 /**
  * The circle page's content.
@@ -149,6 +151,11 @@ function CircleLoaded({
         <div className="flex flex-col gap-5 lg:col-span-7">
           {/* On phones, what you can do comes first; on desktop it leads the side column. */}
           {yourPart && <div className="lg:hidden">{yourPart}</div>}
+          {showYourPart && (
+            <div className="lg:hidden">
+              <TelegramCard circleId={circle.id} />
+            </div>
+          )}
           <Card aria-labelledby="ring-title" className="p-5 sm:p-8">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h2 id="ring-title" className="text-[14px] font-medium tracking-[-0.01em] text-espresso">
@@ -174,6 +181,11 @@ function CircleLoaded({
 
         <div className="flex flex-col gap-5 lg:col-span-5">
           {yourPart && <div className="hidden lg:block">{yourPart}</div>}
+          {showYourPart && (
+            <div className="hidden lg:block">
+              <TelegramCard circleId={circle.id} />
+            </div>
+          )}
           {ended ? (
             <div className="hidden lg:block">
               <EndedSummary circle={circle} />
