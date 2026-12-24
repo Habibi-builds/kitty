@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowUpRight, Check } from "lucide-react";
 import { RenderClock, useCircle, useNowSecs, type InitialCircle } from "@/lib/use-circle";
@@ -10,12 +10,12 @@ import { config } from "@/lib/config";
 import { samples } from "@/lib/fixtures";
 import { parseCircleId, type CircleView } from "@/lib/kitty";
 import { Card, Chip } from "@/components/ui";
-import { CircleHeader } from "./CircleHeader";
-import { CircleRing } from "./CircleRing";
-import { MemberDetail } from "./MemberDetail";
-import { CoverageCard } from "./CoverageCard";
-import { MoneyCard } from "./MoneyCard";
-import { EndedSummary } from "./EndedSummary";
+import { CircleHeader as Header } from "./CircleHeader";
+import { CircleRing as Ring } from "./CircleRing";
+import { MemberDetail as Detail } from "./MemberDetail";
+import { CoverageCard as Coverage } from "./CoverageCard";
+import { MoneyCard as Money } from "./MoneyCard";
+import { EndedSummary as Ended } from "./EndedSummary";
 import { CircleNotFound, CircleOffline, CircleSkeleton } from "./CircleStates";
 import { useActionRun, YourPart } from "./YourPart";
 import { TryGuide, useTryTicks } from "./TryGuide";
@@ -24,6 +24,16 @@ import { loadTryToken, saveTryToken } from "@/lib/try-links";
 import { loadCachedCircleStable } from "@/lib/circle-cache";
 
 const DEV = process.env.NODE_ENV === "development";
+
+// Clicking an action changes only "Your part". These parts get the same props
+// before and after a click, so memo lets React skip re-drawing them: that keeps
+// the button's response quick on slow phones. They still update with the circle.
+const CircleHeader = memo(Header);
+const CircleRing = memo(Ring);
+const MemberDetail = memo(Detail);
+const CoverageCard = memo(Coverage);
+const MoneyCard = memo(Money);
+const EndedSummary = memo(Ended);
 
 /**
  * The circle page's content.
@@ -180,7 +190,7 @@ function CircleLoaded({
   );
 }
 
-function Legend({ circle }: { circle: CircleView }) {
+const Legend = memo(function Legend({ circle }: { circle: CircleView }) {
   const ended = isEnded(circle);
   const n = circle.members.length;
   const count = (tone: string) => circle.members.filter((m) => memberTone(circle, m) === tone).length;
@@ -242,9 +252,9 @@ function Legend({ circle }: { circle: CircleView }) {
       )}
     </ul>
   );
-}
+});
 
-function Footer({ updatedAt, sample }: { updatedAt: number | null; sample: boolean }) {
+const Footer = memo(function Footer({ updatedAt, sample }: { updatedAt: number | null; sample: boolean }) {
   // Local time depends on the visitor's clock and time zone, so it is only
   // shown once the page runs in the browser (the server can't know it).
   const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
@@ -272,4 +282,4 @@ function Footer({ updatedAt, sample }: { updatedAt: number | null; sample: boole
       )}
     </footer>
   );
-}
+});

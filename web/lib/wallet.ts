@@ -5,8 +5,8 @@
  * - Wallets come from Stellar Wallets Kit 2.8 (Varial, formerly Freighter,
  *   plus xBull, Albedo, Lobstr, Rabet, Hana and the other built-in modules).
  * - The kit (and the Stellar SDK it carries) is never part of the first page
- *   load. It loads when someone clicks Connect wallet, when a circle offers
- *   an action (once the page is idle), or at the latest when signing.
+ *   load. On a circle page it loads ahead of the first action (see
+ *   warm-up.ts), otherwise when someone clicks Connect wallet or signs.
  * - The choice (wallet + address, both public) is remembered in localStorage.
  *   Every storage call is wrapped, so private modes that block storage still work.
  * - State lives in a tiny store read through useSyncExternalStore, so the
@@ -17,6 +17,7 @@ import type { StellarWalletsKit as KitClass } from "@creit.tech/stellar-wallets-
 import { config } from "./config";
 import { readAccount, type AccountInfo } from "./account";
 import { explainError } from "./errors";
+import { afterPaint } from "./after-paint";
 
 type Kit = typeof KitClass;
 
@@ -199,6 +200,8 @@ export async function connect(): Promise<void> {
   if (state.status === "connecting") return;
   set({ status: "connecting", error: null });
   try {
+    // Show "Connecting…" before the kit draws its wallet picker, which takes a moment.
+    await afterPaint();
     const kit = await loadKit();
     const { address } = await kit.authModal();
     pendingWalletId = null;

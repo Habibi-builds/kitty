@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
-import { preconnect } from "react-dom";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { nameOf } from "@/lib/try";
 import { ArrowUpRight, CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import type { CircleView } from "@/lib/kitty";
@@ -11,6 +10,8 @@ import { config } from "@/lib/config";
 import { txUrl } from "@/lib/format";
 import type { ActionPhase, CircleAction } from "@/lib/actions";
 import { connect, preloadWallet, refreshAccount, signWithWallet, type WalletSnapshot } from "@/lib/wallet";
+import { actionsModule, getReady, warmUp, warmUpWhenIdle } from "@/lib/warm-up";
+import { afterPaint } from "@/lib/after-paint";
 import { button, Card } from "@/components/ui";
 import { TestMoney } from "@/components/WalletButton";
 
@@ -22,16 +23,6 @@ export interface ActionRun {
   done: { action: CircleAction; hash: string } | null;
   failed: { action: CircleAction; message: string } | null;
   start: (action: CircleAction) => void;
-}
-
-// The code that builds, signs and sends (it carries the Stellar SDK), loaded
-// on demand so it isn't part of the first page load.
-const actionsModule = () => import("@/lib/actions");
-
-/** Someone is about to act: fetch the signing code and open the connection to Stellar RPC. */
-function getReadyToAct() {
-  preconnect(config.rpcUrl, { crossOrigin: "anonymous" });
-  void actionsModule();
 }
 
 /** One action at a time per page; the result stays until the next one starts. */
@@ -54,11 +45,13 @@ export function useActionRun(
       setPhase("preparing");
       setDone(null);
       setFailed(null);
-      // The wallet kit downloads while the transaction is checked with
-      // Stellar, so it's usually ready before the signature is needed.
+      // Usually already loaded (see lib/warm-up.ts); if not, the wallet kit
+      // downloads while the transaction is checked with Stellar.
+      warmUp();
       preloadWallet();
-      actionsModule()
-        .then(({ runCircleAction }) =>
+      // Let the new button paint first: building the transaction takes a moment.
+      Promise.all([actionsModule(), afterPaint()])
+        .then(([{ runCircleAction }]) =>
           runCircleAction({ action, circleId, address, sign: signWithWallet, onPhase: setPhase }),
         )
         .then(({ hash, circle }) => {
@@ -134,6 +127,14 @@ export function YourPart({
 
   const payOutTo = recipient ? (recipient.address === wallet.address ? "you" : nameOf(circle, turn!)) : "";
 
+  // Get the signing code and wallet kit ready before the first click (lib/warm-up.ts):
+  // right away for a remembered wallet, otherwise once the page is idle.
+  const actionable = circle.status === "Forming" || circle.status === "Active";
+  useEffect(() => {
+    if (!actionable) return;
+    if (connected) warmUp();
+    else warmUpWhenIdle();
+  }, [actionable, connected]);
 
   return (
     <Card aria-labelledby="your-part-title" className="p-5 sm:p-6">
@@ -155,6 +156,9 @@ export function YourPart({
           <Actions>
             <button
               type="button"
+              onPointerEnter={getReady}
+              onPointerDown={getReady}
+              onFocus={getReady}
               onClick={() => void connect()}
               disabled={wallet.status === "connecting"}
               className={button.primary}
@@ -307,12 +311,11 @@ function ActionButton({
   return (
     <button
       type="button"
-      // The signing code carries the Stellar SDK, whose start-up can hold the
-      // page for a moment. Fetch it at the first sign of intent (a press or
-      // keyboard focus): it can't arrive before the click has repainted the
-      // button, and it's already on its way when the action needs it.
-      onPointerDown={getReadyToAct}
-      onFocus={getReadyToAct}
+      // A hover, touch or keyboard focus is a sign someone is about to act:
+      // start loading now if idle time hasn't already (lib/warm-up.ts).
+      onPointerEnter={getReady}
+      onPointerDown={getReady}
+      onFocus={getReady}
       onClick={() => run.start(action)}
       disabled={disabled || run.running !== null}
       aria-busy={mine}
