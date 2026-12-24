@@ -11,6 +11,8 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  // Only addresses use it: let the main font have the first bytes on slow connections.
+  preload: false,
 });
 
 export const metadata: Metadata = {

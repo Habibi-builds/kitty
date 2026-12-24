@@ -1,12 +1,11 @@
 /**
- * Reading circles from the chain.
+ * What a circle looks like to the app, and the pure logic around it.
  *
- * Uses the generated Kitty bindings (packages/kitty-client) over Stellar RPC.
- * Every call here is a read-only simulation: no wallet, no signing, no fees,
- * so it works for any visitor.
+ * Nothing here talks to the network or loads the Stellar SDK, so any page can
+ * import these types and helpers without paying for the SDK. Reading from the
+ * chain lives in ./kitty-read.ts, which the browser loads only when it needs it.
  */
-import { Client, type Circle, type MemberState } from "@kitty/client";
-import { config } from "./config";
+import type { Circle, MemberState } from "@kitty/client";
 
 export type CircleStatus = "Forming" | "Active" | "Completed" | "WoundDown";
 
@@ -41,6 +40,11 @@ export interface CircleView {
   pool: bigint;
   balance: bigint;
   coverageBps: number;
+  /**
+   * The ledger in which this state was written (0 if unknown). Lets the page
+   * ignore a slow read that comes back older than what it already shows.
+   */
+  ledger: number;
 }
 
 /** Why a read failed, in terms the page can explain. */
@@ -53,14 +57,9 @@ export class CircleReadError extends Error {
   }
 }
 
-let client: Client | null = null;
-function getClient(): Client {
-  client ??= new Client({
-    contractId: config.kittyContractId,
-    networkPassphrase: config.networkPassphrase,
-    rpcUrl: config.rpcUrl,
-  });
-  return client;
+/** A circle id from the URL, or null if it can't be one (ids are u32). */
+export function parseCircleId(rawId: string): number | null {
+  return /^\d+$/.test(rawId) && Number(rawId) <= 0xffffffff ? Number(rawId) : null;
 }
 
 function toMember(m: MemberState, turn: number): MemberView {
@@ -78,8 +77,9 @@ function toMember(m: MemberState, turn: number): MemberView {
   };
 }
 
-function toView(id: number, c: Circle, coverageBps: number): CircleView {
-  return {
+/** Turn the contract's stored Circle into the app's view of it. */
+export function toView(id: number, c: Circle, ledger: number): CircleView {
+  const view: Omit<CircleView, "coverageBps"> = {
     id,
     status: c.status.tag,
     organizer: c.organizer,
@@ -93,34 +93,35 @@ function toView(id: number, c: Circle, coverageBps: number): CircleView {
     roundStart: Number(c.round_start),
     pool: BigInt(c.pool),
     balance: BigInt(c.balance),
-    coverageBps,
+    ledger,
   };
+  return { ...view, coverageBps: coverageBps(view) };
 }
 
-/** Read one circle and its coverage. Throws CircleReadError. */
-export async function readCircle(id: number): Promise<CircleView> {
-  const kitty = getClient();
-  let circleTx, coverageTx;
-  try {
-    [circleTx, coverageTx] = await Promise.all([
-      kitty.get_circle({ circle_id: id }),
-      kitty.coverage_bps({ circle_id: id }),
-    ]);
-  } catch (e) {
-    // A contract error during simulation surfaces as a thrown error whose
-    // message carries "Error(Contract, #1)" for CircleNotFound.
-    const msg = e instanceof Error ? e.message : String(e);
-    if (/Error\(Contract, #1\)/.test(msg)) {
-      throw new CircleReadError("not-found", `Circle ${id} does not exist`);
-    }
-    throw new CircleReadError("network", msg);
-  }
+const BPS = BigInt(10_000);
 
-  const circle = circleTx.result;
-  if (circle.isErr()) {
-    throw new CircleReadError("not-found", `Circle ${id} does not exist`);
+/**
+ * How much of what's still owed is protected, in basis points (10,000 = 100%).
+ *
+ * The same formula as the contract's `coverage_bps`, worked out here from the
+ * circle itself so a refresh needs one read instead of two:
+ *   protection  = the pool + the deposits of members who have received
+ *   outstanding = (members who have received) × contribution × (rounds left)
+ * Integer maths throughout, rounded down like the contract.
+ */
+export function coverageBps(c: Pick<CircleView, "members" | "round" | "pool" | "contribution">): number {
+  let received = BigInt(0);
+  let protection = c.pool;
+  for (const m of c.members) {
+    if (m.received) {
+      received += BigInt(1);
+      protection += m.deposit;
+    }
   }
-  const coverage = coverageTx.result;
-  const coverageBps = coverage.isOk() ? Number(coverage.unwrap()) : 0;
-  return toView(id, circle.unwrap(), coverageBps);
+  const n = c.members.length;
+  const roundsLeft = BigInt(Math.max(0, n - c.round));
+  const outstanding = received * c.contribution * roundsLeft;
+  if (outstanding === BigInt(0)) return 10_000;
+  const bps = (protection * BPS) / outstanding;
+  return Number(bps < BPS ? bps : BPS);
 }

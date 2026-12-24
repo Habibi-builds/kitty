@@ -4,9 +4,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ArrowUpRight, Check, ChevronDown, Copy, LoaderCircle } from "lucide-react";
 import { connect, disconnect, refreshAccount, useWallet } from "@/lib/wallet";
 import { startTestMoney, testMoneyStepText, useTestMoney } from "@/lib/use-test-money";
-import { formatKusd, shortAddress } from "@/lib/format";
+import { formatKusd, shortAddress, txUrl } from "@/lib/format";
 import { config } from "@/lib/config";
-import { txUrl } from "@/lib/actions";
 import { button } from "@/components/ui";
 import type { AccountInfo } from "@/lib/account";
 

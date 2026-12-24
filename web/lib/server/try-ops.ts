@@ -15,7 +15,8 @@ import { Asset, BASE_FEE, Operation, TransactionBuilder, rpc, scValToNative, xdr
 import { Client } from "@kitty/client";
 import { config } from "@/lib/config";
 import { readAccount } from "@/lib/account";
-import { readCircle, type CircleView } from "@/lib/kitty";
+import type { CircleView } from "@/lib/kitty";
+import { readCircle } from "@/lib/kitty-read";
 import { readyToPayOut } from "@/lib/circle-state";
 import { isTryCircle, SKIP_ROUND, SKIPPER } from "@/lib/try";
 import { runCircleAction, ActionError } from "@/lib/actions";

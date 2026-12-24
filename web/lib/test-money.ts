@@ -58,8 +58,8 @@ async function addTrustline(address: string, sign: (xdr: string) => Promise<stri
     sent = await server.sendTransaction(signedTx);
   }
   if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") {
-    console.warn("trustline send failed:", sent.status, sent.errorResult?.toXDR("base64"));
-    throw new ActionError(explainError(sent.errorResult?.result().switch().name ?? sent.status));
+    console.warn("trustline send failed:", sent.status, sent.errorResult?.toXdr("base64"));
+    throw new ActionError(explainError(sent.errorResult?.result.type ?? sent.status));
   }
   const final = await server.pollTransaction(sent.hash, { attempts: 30 });
   if (final.status !== "SUCCESS") {

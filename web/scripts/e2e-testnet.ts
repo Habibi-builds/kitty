@@ -21,7 +21,7 @@ import { config } from "../lib/config";
 import { runCircleAction, type CircleAction } from "../lib/actions";
 import { getTestMoney } from "../lib/test-money";
 import { readAccount } from "../lib/account";
-import { readCircle } from "../lib/kitty";
+import { readCircle } from "../lib/kitty-read";
 import { explainError } from "../lib/errors";
 import { formatKusd } from "../lib/format";
 
@@ -53,12 +53,19 @@ const log = (ok: boolean, label: string, detail: string) => {
 async function expectOk(who: ReturnType<typeof cliSigner>, name: string, action: CircleAction) {
   const phases: string[] = [];
   try {
-    const { hash } = await runCircleAction({ action, circleId, address: who.address, sign: who.sign, onPhase: (p) => phases.push(p) });
+    const { hash, circle } = await runCircleAction({ action, circleId, address: who.address, sign: who.sign, onPhase: (p) => phases.push(p) });
     log(true, `${name}: ${action}`, `phases ${phases.join(" > ")}  ${config.explorerUrl}/tx/${hash}`);
+    // The page shows the circle straight from the confirmed transaction: it
+    // must be exactly what a fresh read of the chain returns.
+    const fresh = await readCircle(circleId);
+    const same = !!circle && json(circle) === json(fresh);
+    log(same, `${name}: ${action}: state from the transaction matches a fresh read`, circle ? `ledger ${circle.ledger}` : "no state in the result");
   } catch (e) {
     log(false, `${name}: ${action}`, (e as Error).message);
   }
 }
+
+const json = (v: unknown) => JSON.stringify(v, (_k, x) => (typeof x === "bigint" ? x.toString() : x));
 
 async function expectRefused(who: ReturnType<typeof cliSigner>, name: string, action: CircleAction, expected: RegExp) {
   let signed = false;

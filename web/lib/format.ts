@@ -74,3 +74,6 @@ export function durationLabel(totalSecs: number): string {
 export function memberName(turn: number): string {
   return `Member ${turn + 1}`;
 }
+
+/** The public record (block explorer) page for a transaction. */
+export const txUrl = (hash: string) => `${config.explorerUrl}/tx/${hash}`;

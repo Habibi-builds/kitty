@@ -4,8 +4,9 @@
  *
  * - Wallets come from Stellar Wallets Kit 2.8 (Varial, formerly Freighter,
  *   plus xBull, Albedo, Lobstr, Rabet, Hana and the other built-in modules).
- * - The kit is loaded only in the browser and only when needed, after the
- *   Buffer polyfill it relies on.
+ * - The kit (and the Stellar SDK it carries) is never part of the first page
+ *   load. It loads when someone clicks Connect wallet, when a circle offers
+ *   an action (once the page is idle), or at the latest when signing.
  * - The choice (wallet + address, both public) is remembered in localStorage.
  *   Every storage call is wrapped, so private modes that block storage still work.
  * - State lives in a tiny store read through useSyncExternalStore, so the
@@ -76,6 +77,13 @@ function save(v: Saved | null) {
 /* ---------- the kit, loaded once on demand ---------- */
 
 let kitPromise: Promise<Kit> | null = null;
+/** A remembered wallet the kit hasn't been pointed at yet (set on first use). */
+let pendingWalletId: string | null = null;
+
+/** Start loading the kit in the background, e.g. when a click on it is likely. */
+export function preloadWallet(): void {
+  loadKit().catch(() => {});
+}
 
 function loadKit(): Promise<Kit> {
   kitPromise ??= (async () => {
@@ -181,10 +189,9 @@ function hydrate() {
   const saved = loadSaved();
   if (!saved) return;
   state = { ...state, status: "connected", address: saved.address, walletName: saved.walletName };
-  // Point the kit at the same wallet so signing works without reconnecting.
-  loadKit()
-    .then((kit) => kit.setWallet(saved.walletId))
-    .catch(() => {});
+  // The kit is pointed at the same wallet when it's first needed (signing),
+  // not loaded now: that keeps it out of the first page load.
+  pendingWalletId = saved.walletId;
   void refreshAccount();
 }
 
@@ -194,6 +201,7 @@ export async function connect(): Promise<void> {
   try {
     const kit = await loadKit();
     const { address } = await kit.authModal();
+    pendingWalletId = null;
     const mod = kit.selectedModule;
     save({ walletId: mod.productId, walletName: mod.productName, address });
     set({ status: "connected", address, walletName: mod.productName, account: null, error: null });
@@ -211,9 +219,12 @@ export async function connect(): Promise<void> {
 export async function disconnect(): Promise<void> {
   save(null);
   accountSeq++;
+  pendingWalletId = null;
   set({ status: "disconnected", address: null, walletName: null, account: null, error: null });
+  // Only tell the kit if it was ever loaded; never load it just to disconnect.
+  if (!kitPromise) return;
   try {
-    const kit = await loadKit();
+    const kit = await kitPromise;
     await kit.disconnect();
   } catch {
     /* already gone */
@@ -225,6 +236,11 @@ export async function signWithWallet(xdr: string): Promise<string> {
   const address = state.address;
   if (!address) throw new Error("No wallet connected");
   const kit = await loadKit();
+  if (pendingWalletId) {
+    // A wallet remembered from an earlier visit: point the kit at it now.
+    kit.setWallet(pendingWalletId);
+    pendingWalletId = null;
+  }
   const { signedTxXdr } = await kit.signTransaction(xdr, {
     networkPassphrase: config.networkPassphrase,
     address,

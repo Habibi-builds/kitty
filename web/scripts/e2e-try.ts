@@ -15,7 +15,7 @@ import { config } from "../lib/config";
 import { runCircleAction } from "../lib/actions";
 import { getTestMoney } from "../lib/test-money";
 import { readAccount } from "../lib/account";
-import { readCircle } from "../lib/kitty";
+import { readCircle } from "../lib/kitty-read";
 import { formatKusd } from "../lib/format";
 import { nameOf } from "../lib/try";
 

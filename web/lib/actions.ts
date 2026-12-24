@@ -5,15 +5,19 @@
  * refusal is explained before the wallet ever opens), signed by the wallet,
  * sent, and confirmed. Signing is passed in, so the same code runs with the
  * browser wallet or with a test signer.
+ *
+ * This file loads the Stellar SDK; the page imports it on demand.
  */
 import { Client } from "@kitty/client";
-import { StrKey, scValToNative, type xdr } from "@stellar/stellar-sdk";
+import { StrKey, scValToNative, rpc, type xdr } from "@stellar/stellar-sdk";
 import { config } from "./config";
 import { explainError, explainTokenError, FALLBACK, sentenceForContractName } from "./errors";
+import type { CircleView } from "./kitty";
+import { circleFromMeta, rpcServer } from "./kitty-read";
 
 export type CircleAction = "join" | "leave" | "contribute" | "settle";
 
-/** Where a running action is: preparing, waiting on the wallet, or on the network. */
+/** Where a running action is: preparing, waiting on the wallet, or confirming on the network. */
 export type ActionPhase = "preparing" | "signing" | "sending";
 
 /** A failure already phrased for people. */
@@ -21,7 +25,13 @@ export class ActionError extends Error {}
 
 export interface ActionResult {
   hash: string;
+  /** The circle as the confirmed transaction left it (null if it couldn't be read from the result). */
+  circle: CircleView | null;
 }
+
+/** How often to ask whether a sent transaction is in a ledger. Ledgers close about every 5 seconds. */
+const CONFIRM_EVERY_MS = 400;
+const CONFIRM_TIMEOUT_MS = 60_000;
 
 export async function runCircleAction({
   action,
@@ -47,7 +57,6 @@ export async function runCircleAction({
       signTransaction: async (xdr) => {
         onPhase("signing");
         const signedTxXdr = await sign(xdr);
-        onPhase("sending");
         return { signedTxXdr, signerAddress: address };
       },
     });
@@ -75,16 +84,51 @@ export async function runCircleAction({
       throw new ActionError(sentenceForContractName(name) ?? FALLBACK);
     }
 
-    const sent = await tx.signAndSend();
-    const hash = sent.sendTransactionResponse?.hash;
-    const status = sent.getTransactionResponse?.status;
-    if (!hash || (status && status !== "SUCCESS")) throw new ActionError(FALLBACK);
-    return { hash };
+    // Sign, then send and confirm ourselves: the SDK's own wait backs off
+    // (1s, 1.5s, 2.25s, 3.4s...), which can leave a confirmed payment unseen
+    // for seconds. Asking every 400ms shows it within about half a second.
+    await tx.sign();
+    if (!tx.signed) throw new ActionError(FALLBACK);
+    onPhase("sending");
+    const { hash, ledger, meta } = await sendAndConfirm(tx.signed);
+    return { hash, circle: circleFromMeta(meta, circleId, ledger) };
   } catch (e) {
     if (e instanceof ActionError) throw e;
     throw new ActionError(explainError(e));
   }
 }
+
+/** Send a signed transaction and wait until it is in a ledger. */
+async function sendAndConfirm(signed: Parameters<rpc.Server["sendTransaction"]>[0]) {
+  const server = rpcServer();
+  let sent = await server.sendTransaction(signed);
+  // The network may ask us to resend when it is busy.
+  for (let i = 0; i < 5 && sent.status === "TRY_AGAIN_LATER"; i++) {
+    await sleep(1000);
+    sent = await server.sendTransaction(signed);
+  }
+  if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") {
+    throw new ActionError(explainError(sent.errorResult?.result.type ?? sent.status));
+  }
+  const hash = sent.hash;
+  const giveUpAt = Date.now() + CONFIRM_TIMEOUT_MS;
+  while (Date.now() < giveUpAt) {
+    await sleep(CONFIRM_EVERY_MS);
+    let res: rpc.Api.GetTransactionResponse;
+    try {
+      res = await server.getTransaction(hash);
+    } catch {
+      continue; // a dropped request: just ask again
+    }
+    if (res.status === rpc.Api.GetTransactionStatus.SUCCESS) {
+      return { hash, ledger: res.ledger, meta: res.resultMetaXdr };
+    }
+    if (res.status === rpc.Api.GetTransactionStatus.FAILED) throw new ActionError(FALLBACK);
+  }
+  throw new ActionError("Stellar hasn't confirmed this yet. Check the circle again in a minute before trying again.");
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * If the KUSD token raised the error (not Kitty), its error code.
@@ -95,10 +139,11 @@ export async function runCircleAction({
 function tokenErrorCode(events: xdr.DiagnosticEvent[] | undefined): number | null {
   for (const ev of events ?? []) {
     try {
-      const e = ev.event();
-      const id = e.contractId();
-      if (!id || StrKey.encodeContract(id as unknown as Buffer) !== config.token.contractId) continue;
-      const [topic, detail] = e.body().v0().topics();
+      // SDK 17's XDR values expose their fields as properties.
+      const e = ev.event;
+      const id = e.contractId;
+      if (!id || StrKey.encodeContract(id.toBytes()) !== config.token.contractId) continue;
+      const [topic, detail] = e.body.v0.topics;
       if (scValToNative(topic) !== "error") continue;
       const v = scValToNative(detail) as { type?: string; code?: number } | undefined;
       return typeof v?.code === "number" ? v.code : -1;
@@ -109,4 +154,4 @@ function tokenErrorCode(events: xdr.DiagnosticEvent[] | undefined): number | nul
   return null;
 }
 
-export const txUrl = (hash: string) => `${config.explorerUrl}/tx/${hash}`;
+export { txUrl } from "./format";

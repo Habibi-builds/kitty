@@ -57,6 +57,7 @@ function activeSample(): CircleView {
     pool: kusd(35),
     balance: kusd(635),
     coverageBps: 2250,
+    ledger: 0,
   };
 }
 
@@ -70,6 +71,7 @@ function formingSample(): CircleView {
     pool: BigInt(0),
     joinedCount: 3,
     coverageBps: 10_000,
+    ledger: 0,
     members: c.members.map((m, i) =>
       member(i, i < 3 ? {} : { joined: false, deposit: BigInt(0), totalPaidIn: BigInt(0) }),
     ),

@@ -4,7 +4,7 @@
  * show the same progress and can't start it twice.
  */
 import { useSyncExternalStore } from "react";
-import { getTestMoney, type TestMoneyStep } from "./test-money";
+import type { TestMoneyStep } from "./test-money";
 import { refreshAccount, signWithWallet } from "./wallet";
 import type { AccountInfo } from "./account";
 import { config } from "./config";
@@ -28,6 +28,8 @@ export async function startTestMoney(address: string, account: AccountInfo | nul
   if (state.step) return;
   set({ step: "creating", doneHash: null, error: null });
   try {
+    // Loaded on demand: it carries the Stellar SDK, which the first page load skips.
+    const { getTestMoney } = await import("./test-money");
     const { hash } = await getTestMoney({
       address,
       account,

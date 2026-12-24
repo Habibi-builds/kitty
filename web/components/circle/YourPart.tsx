@@ -1,14 +1,15 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { nameOf } from "@/lib/try";
 import { ArrowUpRight, CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import type { CircleView } from "@/lib/kitty";
 import { allPaid, currentTurn, pot, readyToPayOut } from "@/lib/circle-state";
 import { formatKusd } from "@/lib/format";
 import { config } from "@/lib/config";
-import { runCircleAction, txUrl, type ActionPhase, type CircleAction } from "@/lib/actions";
-import { connect, refreshAccount, signWithWallet, type WalletSnapshot } from "@/lib/wallet";
+import { txUrl } from "@/lib/format";
+import type { ActionPhase, CircleAction } from "@/lib/actions";
+import { connect, preloadWallet, refreshAccount, signWithWallet, type WalletSnapshot } from "@/lib/wallet";
 import { button, Card } from "@/components/ui";
 import { TestMoney } from "@/components/WalletButton";
 
@@ -22,8 +23,17 @@ export interface ActionRun {
   start: (action: CircleAction) => void;
 }
 
+// The code that builds, signs and sends (it carries the Stellar SDK), loaded
+// on demand so it isn't part of the first page load.
+const actionsModule = () => import("@/lib/actions");
+
 /** One action at a time per page; the result stays until the next one starts. */
-export function useActionRun(circleId: number, address: string | null, refresh: () => void): ActionRun {
+export function useActionRun(
+  circleId: number,
+  address: string | null,
+  refresh: () => void,
+  apply: (circle: CircleView) => void,
+): ActionRun {
   const [running, setRunning] = useState<CircleAction | null>(null);
   const [phase, setPhase] = useState<ActionPhase | null>(null);
   const [done, setDone] = useState<ActionRun["done"]>(null);
@@ -32,21 +42,30 @@ export function useActionRun(circleId: number, address: string | null, refresh: 
   const start = useCallback(
     (action: CircleAction) => {
       if (!address || running) return;
+      // The button changes in this same click: no waiting on any loading.
       setRunning(action);
+      setPhase("preparing");
       setDone(null);
       setFailed(null);
-      runCircleAction({ action, circleId, address, sign: signWithWallet, onPhase: setPhase })
-        .then(({ hash }) => setDone({ action, hash }))
+      actionsModule()
+        .then(({ runCircleAction }) =>
+          runCircleAction({ action, circleId, address, sign: signWithWallet, onPhase: setPhase }),
+        )
+        .then(({ hash, circle }) => {
+          // The confirmed transaction says what the circle looks like now: show it at once.
+          if (circle) apply(circle);
+          setDone({ action, hash });
+        })
         .catch((e: unknown) => setFailed({ action, message: e instanceof Error ? e.message : String(e) }))
         .finally(() => {
           setRunning(null);
           setPhase(null);
-          // Show the new state straight away.
+          // Then confirm it with a fresh read, and update the balance in the nav.
           refresh();
           void refreshAccount();
         });
     },
-    [address, circleId, refresh, running],
+    [address, apply, circleId, refresh, running],
   );
 
   return { running, phase, done, failed, start };
@@ -55,7 +74,7 @@ export function useActionRun(circleId: number, address: string | null, refresh: 
 const phaseText: Record<ActionPhase, string> = {
   preparing: "Getting ready…",
   signing: "Waiting for your wallet…",
-  sending: "Sending…",
+  sending: "Confirming on Stellar, about 5 seconds…",
 };
 
 const doneText: Record<CircleAction, string> = {
@@ -104,6 +123,17 @@ export function YourPart({
   const short = (canJoin || canPay) && !!wallet.account && (kusd === null || (kusd ?? BigInt(0)) < circle.contribution);
 
   const payOutTo = recipient ? (recipient.address === wallet.address ? "you" : nameOf(circle, turn!)) : "";
+
+  // Something to do here: fetch the signing code and the wallet picker while
+  // the visitor reads, so the click doesn't wait for them.
+  const offersAction = connected && (canJoin || canLeave || canPay || canPayOut);
+  useEffect(() => {
+    if (!offersAction) return;
+    return whenIdle(() => {
+      void actionsModule();
+      preloadWallet();
+    });
+  }, [offersAction]);
 
   return (
     <Card aria-labelledby="your-part-title" className="p-5 sm:p-6">
@@ -246,6 +276,16 @@ export function YourPart({
       <ActionStatus run={run} busy={busy} />
     </Card>
   );
+}
+
+/** Run `work` once the browser is idle (or after 2 seconds at most). Returns a cancel function. */
+function whenIdle(work: () => void): () => void {
+  if (typeof window.requestIdleCallback === "function") {
+    const h = window.requestIdleCallback(work, { timeout: 2000 });
+    return () => window.cancelIdleCallback(h);
+  }
+  const t = setTimeout(work, 1);
+  return () => clearTimeout(t);
 }
 
 function Block({ children, divider = false }: { children: ReactNode; divider?: boolean }) {

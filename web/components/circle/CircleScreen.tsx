@@ -1,14 +1,14 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowUpRight, Check } from "lucide-react";
-import { useCircle, useNowSecs } from "@/lib/use-circle";
+import { RenderClock, useCircle, useNowSecs, type InitialCircle } from "@/lib/use-circle";
 import { currentTurn, isEnded, memberTone } from "@/lib/circle-state";
 import { useWallet } from "@/lib/wallet";
 import { config } from "@/lib/config";
 import { samples } from "@/lib/fixtures";
-import type { CircleView } from "@/lib/kitty";
+import { parseCircleId, type CircleView } from "@/lib/kitty";
 import { Card, Chip } from "@/components/ui";
 import { CircleHeader } from "./CircleHeader";
 import { CircleRing } from "./CircleRing";
@@ -21,25 +21,67 @@ import { useActionRun, YourPart } from "./YourPart";
 import { TryGuide, useTryTicks } from "./TryGuide";
 import { isTryCircle, readSkip } from "@/lib/try";
 import { loadTryToken, saveTryToken } from "@/lib/try-links";
+import { loadCachedCircleStable } from "@/lib/circle-cache";
 
 const DEV = process.env.NODE_ENV === "development";
 
-export function CircleScreen({ params }: { params: Promise<{ id: string }> }) {
-  const { id: rawId } = use(params);
+/**
+ * The circle page's content.
+ *
+ * `initial` is the server's read of the circle, rendered into the page's HTML
+ * so it shows before any JavaScript runs; `serverNow` is the server's clock at
+ * that moment. Without them (the server read failed), the browser shows its
+ * last known copy, then reads fresh.
+ */
+export function CircleScreen({
+  rawId,
+  initial = null,
+  serverNow = null,
+}: {
+  rawId: string;
+  initial?: InitialCircle | null;
+  serverNow?: number | null;
+}) {
   const sample = DEV ? samples[rawId] : undefined;
-  const id = !sample && /^\d+$/.test(rawId) && Number(rawId) <= 0xffffffff ? Number(rawId) : null;
-  const { data, error, loading, updatedAt, refresh } = useCircle(id);
+  const id = sample ? null : parseCircleId(rawId);
+  const { data, error, updatedAt, refresh, apply } = useCircle(id, initial);
   const [sampleData] = useState(() => sample?.() ?? null);
 
-  if (sampleData) return <CircleLoaded circle={sampleData} reconnecting={false} updatedAt={null} refresh={refresh} sample />;
-  if (id === null) return <CircleNotFound id={rawId} />;
-  if (!data) {
-    if (error?.kind === "not-found") return <CircleNotFound id={rawId} />;
-    if (error) return <CircleOffline onRetry={refresh} />;
-    if (loading) return <CircleSkeleton />;
-    return <CircleSkeleton />;
-  }
-  return <CircleLoaded circle={data} reconnecting={!!error} updatedAt={updatedAt} refresh={refresh} />;
+  let screen;
+  if (sampleData) screen = <CircleLoaded circle={sampleData} reconnecting={false} updatedAt={null} refresh={refresh} apply={apply} sample />;
+  else if (id === null) screen = <CircleNotFound id={rawId} />;
+  else if (!data) {
+    if (error?.kind === "not-found") screen = <CircleNotFound id={rawId} />;
+    else if (error) screen = <CircleOffline onRetry={refresh} />;
+    else screen = <CircleSkeleton />;
+  } else screen = <CircleLoaded circle={data} reconnecting={!!error} updatedAt={updatedAt} refresh={refresh} apply={apply} />;
+  return <RenderClock value={serverNow}>{screen}</RenderClock>;
+}
+
+/**
+ * While the server reads a circle during an in-app navigation, show this
+ * browser's last copy of it instead of a skeleton. Display only: the live
+ * screen replaces it a moment later.
+ */
+export function CircleFallback() {
+  // The id comes from the address bar, not from route params: params would
+  // make this fallback wait for the server too, which defeats the point.
+  // (React re-checks this right after the navigation updates the address.)
+  const cached = useSyncExternalStore(noSubscribe, cachedForAddressBar, () => null);
+  if (!cached) return <CircleSkeleton />;
+  return (
+    <div inert>
+      <CircleLoaded circle={cached.circle} reconnecting={false} updatedAt={cached.at} refresh={noop} apply={noop} />
+    </div>
+  );
+}
+
+const noop = () => {};
+const noSubscribe = () => noop;
+function cachedForAddressBar() {
+  const m = /^\/circle\/([^/]+)/.exec(window.location.pathname);
+  const id = m ? parseCircleId(decodeURIComponent(m[1])) : null;
+  return id === null ? null : loadCachedCircleStable(id);
 }
 
 function CircleLoaded({
@@ -47,12 +89,14 @@ function CircleLoaded({
   reconnecting,
   updatedAt,
   refresh,
+  apply,
   sample = false,
 }: {
   circle: CircleView;
   reconnecting: boolean;
   updatedAt: number | null;
   refresh: () => void;
+  apply: (c: CircleView) => void;
   sample?: boolean;
 }) {
   const ended = isEnded(circle);
@@ -61,7 +105,7 @@ function CircleLoaded({
   // The connected wallet's place in this circle (sample data never matches a wallet).
   const youIndex = !sample && wallet.address ? circle.members.findIndex((m) => m.address === wallet.address) : -1;
   const you = youIndex >= 0 ? youIndex : null;
-  const run = useActionRun(circle.id, wallet.address, refresh);
+  const run = useActionRun(circle.id, wallet.address, refresh, apply);
   // Ended circles have nothing left to do; sample data is never on the network.
   const showYourPart = !ended && !sample;
   const yourPart = showYourPart && <YourPart circle={circle} wallet={wallet} nowSecs={nowSecs} run={run} />;
@@ -70,7 +114,14 @@ function CircleLoaded({
   // words the guide and lets the helpers honour the skip choice.
   const isTry = !sample && isTryCircle(circle);
   const urlToken = useSearchParams().get("try");
-  const [storedToken] = useState(() => (isTry ? loadTryToken(circle.id) : null));
+  // The remembered token is read after the first render, so the server's HTML
+  // and the browser's first render agree.
+  const [storedToken, setStoredToken] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isTry) return;
+    const t = setTimeout(() => setStoredToken(loadTryToken(circle.id)), 0);
+    return () => clearTimeout(t);
+  }, [isTry, circle.id]);
   const token = isTry ? (urlToken ?? storedToken) : null;
   useEffect(() => {
     if (isTry && urlToken) saveTryToken(circle.id, urlToken);
@@ -194,9 +245,13 @@ function Legend({ circle }: { circle: CircleView }) {
 }
 
 function Footer({ updatedAt, sample }: { updatedAt: number | null; sample: boolean }) {
-  const time = updatedAt
-    ? new Date(updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-    : null;
+  // Local time depends on the visitor's clock and time zone, so it is only
+  // shown once the page runs in the browser (the server can't know it).
+  const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const time =
+    updatedAt && inBrowser
+      ? new Date(updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      : null;
   return (
     <footer className="mt-10 flex flex-col items-center gap-2 text-center text-[12px] text-muted sm:flex-row sm:justify-center sm:gap-4">
       <p>

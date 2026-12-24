@@ -9,7 +9,8 @@
  * Only acts on genuine try circles (our organizer, our helpers in seats 2 and
  * 3). Without a valid "skip" token, helpers always pay. Never signs for the visitor.
  */
-import { readCircle, CircleReadError } from "@/lib/kitty";
+import { CircleReadError } from "@/lib/kitty";
+import { readCircle } from "@/lib/kitty-read";
 import { isTryCircle } from "@/lib/try";
 import { tick, tokenSaysSkip, tryKeys } from "@/lib/server/try-ops";
 
