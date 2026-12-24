@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { config } from "./config";
 import { CircleReadError, type CircleView } from "./kitty";
 import { loadCachedCircle, saveCachedCircle } from "./circle-cache";
+import { fromJson } from "./circle-json";
 
 export interface CircleState {
   data: CircleView | null;
@@ -23,8 +24,22 @@ export interface InitialCircle {
   at: number;
 }
 
-// The SDK-based reader, loaded on first use so it stays out of the first page load.
-const reader = () => import("./kitty-read");
+/**
+ * One fresh read, through Kitty's own /api/circle/:id (which reads the
+ * circle's storage entry on Stellar). Going through the server keeps the
+ * Stellar SDK out of the browser until someone actually acts.
+ */
+async function fetchCircle(id: number): Promise<{ circle: CircleView; at: number }> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/circle/${id}`, { cache: "no-store" });
+  } catch (e) {
+    throw new CircleReadError("network", String(e));
+  }
+  if (res.status === 404) throw new CircleReadError("not-found", `Circle ${id} does not exist`);
+  if (!res.ok) throw new CircleReadError("network", `HTTP ${res.status}`);
+  return fromJson<{ circle: CircleView; at: number }>(await res.text());
+}
 
 /**
  * Reads a circle and re-reads it every 10 seconds while the tab is visible.
@@ -67,8 +82,8 @@ export function useCircle(id: number | null, initial: InitialCircle | null = nul
       do {
         again.current = false;
         try {
-          const { readCircle } = await reader();
-          show(await readCircle(id), Date.now());
+          const { circle, at } = await fetchCircle(id);
+          show(circle, at);
         } catch (e) {
           setError(e instanceof CircleReadError ? e : new CircleReadError("network", String(e)));
         }

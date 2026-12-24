@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
+import { preconnect } from "react-dom";
 import { nameOf } from "@/lib/try";
 import { ArrowUpRight, CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import type { CircleView } from "@/lib/kitty";
@@ -27,6 +28,12 @@ export interface ActionRun {
 // on demand so it isn't part of the first page load.
 const actionsModule = () => import("@/lib/actions");
 
+/** Someone is about to act: fetch the signing code and open the connection to Stellar RPC. */
+function getReadyToAct() {
+  preconnect(config.rpcUrl, { crossOrigin: "anonymous" });
+  void actionsModule();
+}
+
 /** One action at a time per page; the result stays until the next one starts. */
 export function useActionRun(
   circleId: number,
@@ -47,6 +54,9 @@ export function useActionRun(
       setPhase("preparing");
       setDone(null);
       setFailed(null);
+      // The wallet kit downloads while the transaction is checked with
+      // Stellar, so it's usually ready before the signature is needed.
+      preloadWallet();
       actionsModule()
         .then(({ runCircleAction }) =>
           runCircleAction({ action, circleId, address, sign: signWithWallet, onPhase: setPhase }),
@@ -124,16 +134,6 @@ export function YourPart({
 
   const payOutTo = recipient ? (recipient.address === wallet.address ? "you" : nameOf(circle, turn!)) : "";
 
-  // Something to do here: fetch the signing code and the wallet picker while
-  // the visitor reads, so the click doesn't wait for them.
-  const offersAction = connected && (canJoin || canLeave || canPay || canPayOut);
-  useEffect(() => {
-    if (!offersAction) return;
-    return whenIdle(() => {
-      void actionsModule();
-      preloadWallet();
-    });
-  }, [offersAction]);
 
   return (
     <Card aria-labelledby="your-part-title" className="p-5 sm:p-6">
@@ -278,16 +278,6 @@ export function YourPart({
   );
 }
 
-/** Run `work` once the browser is idle (or after 2 seconds at most). Returns a cancel function. */
-function whenIdle(work: () => void): () => void {
-  if (typeof window.requestIdleCallback === "function") {
-    const h = window.requestIdleCallback(work, { timeout: 2000 });
-    return () => window.cancelIdleCallback(h);
-  }
-  const t = setTimeout(work, 1);
-  return () => clearTimeout(t);
-}
-
 function Block({ children, divider = false }: { children: ReactNode; divider?: boolean }) {
   return (
     <div className={`text-[13px] leading-relaxed text-muted ${divider ? "mt-4 border-t border-line pt-4" : "mt-3"}`}>
@@ -317,6 +307,12 @@ function ActionButton({
   return (
     <button
       type="button"
+      // The signing code carries the Stellar SDK, whose start-up can hold the
+      // page for a moment. Fetch it at the first sign of intent (a press or
+      // keyboard focus): it can't arrive before the click has repainted the
+      // button, and it's already on its way when the action needs it.
+      onPointerDown={getReadyToAct}
+      onFocus={getReadyToAct}
       onClick={() => run.start(action)}
       disabled={disabled || run.running !== null}
       aria-busy={mine}

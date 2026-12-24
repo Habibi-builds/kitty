@@ -8,6 +8,7 @@
  * Storage may be blocked or full; every call is wrapped and failure is silent.
  */
 import type { CircleView } from "./kitty";
+import { fromJson, toJson } from "./circle-json";
 
 const PREFIX = "kitty.circle.v1.";
 const KEEP = 12; // circles remembered per browser
@@ -17,9 +18,8 @@ interface Entry {
   circle: CircleView;
 }
 
-const encode = (v: Entry) => JSON.stringify(v, (_k, x) => (typeof x === "bigint" ? { $n: x.toString() } : x));
-const decode = (s: string) =>
-  JSON.parse(s, (_k, x) => (x && typeof x === "object" && typeof x.$n === "string" ? BigInt(x.$n) : x)) as Entry;
+const encode = (v: Entry) => toJson(v);
+const decode = (s: string) => fromJson<Entry>(s);
 
 export function loadCachedCircle(id: number): Entry | null {
   try {
