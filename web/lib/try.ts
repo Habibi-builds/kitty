@@ -19,8 +19,13 @@ export function isTryCircle(c: Pick<CircleView, "organizer" | "members">): boole
   );
 }
 
-/** "Helper A" / "Helper B" in try circles, "Member N" everywhere else. */
-export function nameOf(c: Pick<CircleView, "organizer" | "members">, turn: number): string {
+/**
+ * A member's name: the one the organizer gave them, else "Helper A" /
+ * "Helper B" in try circles, else "Member N".
+ */
+export function nameOf(c: Pick<CircleView, "organizer" | "members" | "names">, turn: number): string {
+  const given = c.names?.[turn];
+  if (given) return given;
   if (isTryCircle(c)) {
     if (turn === 1) return "Helper A";
     if (turn === 2) return "Helper B";

@@ -59,10 +59,12 @@ export function useCircle(id: number | null, initial: InitialCircle | null = nul
   const inFlight = useRef(false);
   const again = useRef(false);
 
-  const show = useCallback((c: CircleView, at: number) => {
+  const show = useCallback((next: CircleView, at: number) => {
     const shown = current.current;
     // Same circle, older ledger: a stale read. Keep what's on screen.
-    if (shown && shown.id === c.id && c.ledger && shown.ledger && c.ledger < shown.ledger) return false;
+    if (shown && shown.id === next.id && next.ledger && shown.ledger && next.ledger < shown.ledger) return false;
+    // Names never change: a state read from a transaction (which has none) keeps them.
+    const c = !next.names && shown?.id === next.id && shown.names ? { ...next, names: shown.names } : next;
     current.current = c;
     setData(c);
     setError(null);

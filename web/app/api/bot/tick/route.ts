@@ -10,7 +10,7 @@ import { runTick } from "@/lib/bot/engine";
 import { settleAsBot } from "@/lib/bot/settle";
 import { supabaseStore } from "@/lib/bot/store";
 import { telegram } from "@/lib/bot/telegram";
-import { readCircles } from "@/lib/kitty-read";
+import { readNamedCircles } from "@/lib/server/member-names";
 import { sameSecret } from "@/lib/server/same-secret";
 
 /** A tick may pay out a few rounds, each one a transaction of ~5–10 s. */
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     const report = await runTick({
       store: supabaseStore,
       messenger: telegram,
-      readCircles,
+      readCircles: readNamedCircles,
       settle: settleAsBot,
       now: () => Math.floor(Date.now() / 1000),
     });

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { CircleFallback, CircleScreen } from "@/components/circle/CircleScreen";
 import { CircleNotFound } from "@/components/circle/CircleStates";
 import { CircleReadError, parseCircleId, type CircleView } from "@/lib/kitty";
-import { readCircle } from "@/lib/kitty-read";
+import { readNamedCircle } from "@/lib/server/member-names";
 
 export async function generateMetadata({ params }: PageProps<"/circle/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -47,7 +47,7 @@ async function serverRead(id: number): Promise<"not-found" | { initial: { circle
   let initial: { circle: CircleView; at: number } | null = null;
   try {
     const circle = await Promise.race([
-      readCircle(id),
+      readNamedCircle(id),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error("slow read")), SERVER_READ_MS)),
     ]);
     initial = { circle, at: Date.now() };

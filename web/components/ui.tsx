@@ -92,7 +92,23 @@ export const button = {
     "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-cocoa px-5 text-[14px] font-medium whitespace-nowrap text-white transition-colors duration-200 hover:bg-cocoa-hover disabled:cursor-not-allowed disabled:bg-line-strong disabled:text-muted",
   secondary:
     "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line bg-card px-4 text-[13px] font-medium whitespace-nowrap text-espresso shadow-[0_1px_2px_rgb(90_60_40/0.05)] transition-colors duration-200 hover:border-line-strong disabled:cursor-not-allowed disabled:text-muted",
+  /** 44px circle with a muted line icon (DESIGN.md "Icon button"). */
+  icon: "inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-card text-muted transition-colors duration-200 hover:border-line-strong hover:text-espresso disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line disabled:hover:text-muted",
 } as const;
+
+/**
+ * A text field: fully rounded, 44px tall, paper fill and a hairline border,
+ * clay border when invalid (aria-invalid). Focus uses the global terracotta ring.
+ */
+export const field =
+  "h-11 w-full min-w-0 rounded-full border border-line bg-card px-4 text-[13px] text-espresso placeholder:text-muted/70 transition-colors duration-200 hover:border-line-strong aria-[invalid=true]:border-missed/60 disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted";
+
+/**
+ * A small radio choice shaped like a pill, for picking one of a few options
+ * (an amount, a round length). Wrap a visually hidden radio input in it.
+ */
+export const optionPill =
+  "inline-flex h-11 cursor-pointer items-center justify-center rounded-full border px-4 text-[13px] font-medium whitespace-nowrap transition-colors duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-terracotta has-[:checked]:border-cocoa/50 has-[:checked]:bg-surface has-[:checked]:text-espresso border-line bg-card text-muted hover:border-line-strong hover:text-espresso has-[:disabled]:cursor-not-allowed";
 
 /** Label/value row used in the money card. */
 export function Row({ label, value, hint }: { label: ReactNode; value: ReactNode; hint?: ReactNode }) {

@@ -8,7 +8,7 @@
 import { handleUpdate } from "@/lib/bot/commands";
 import { supabaseStore } from "@/lib/bot/store";
 import { telegram, type TgUpdate } from "@/lib/bot/telegram";
-import { readCircle } from "@/lib/kitty-read";
+import { readNamedCircle } from "@/lib/server/member-names";
 import { sameSecret } from "@/lib/server/same-secret";
 
 export const maxDuration = 30;
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     await handleUpdate(update, {
       store: supabaseStore,
       messenger: telegram,
-      readCircle,
+      readCircle: readNamedCircle,
       now: () => Math.floor(Date.now() / 1000),
     });
   } catch (e) {

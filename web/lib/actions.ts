@@ -33,6 +33,14 @@ export interface ActionResult {
 const CONFIRM_EVERY_MS = 400;
 const CONFIRM_TIMEOUT_MS = 60_000;
 
+/** Turn a simulation refusal into a sentence: a KUSD problem or a Kitty rule. */
+export function simulationProblem(simulation: unknown): string | null {
+  const sim = simulation as { error?: string; events?: xdr.DiagnosticEvent[] } | undefined;
+  if (!sim || typeof sim.error !== "string") return null;
+  const tokenCode = tokenErrorCode(sim.events);
+  return tokenCode !== null ? explainTokenError(tokenCode) : explainError(sim.error);
+}
+
 export async function runCircleAction({
   action,
   circleId,
@@ -73,11 +81,8 @@ export async function runCircleAction({
 
     // Did the dry run refuse? Read the raw simulation error first: it tells a
     // KUSD balance problem apart from a Kitty rule.
-    const sim = tx.simulation as { error?: string; events?: xdr.DiagnosticEvent[] } | undefined;
-    if (sim && typeof sim.error === "string") {
-      const tokenCode = tokenErrorCode(sim.events);
-      throw new ActionError(tokenCode !== null ? explainTokenError(tokenCode) : explainError(sim.error));
-    }
+    const refused = simulationProblem(tx.simulation);
+    if (refused) throw new ActionError(refused);
     const outcome = tx.result;
     if (outcome.isErr()) {
       const name = outcome.unwrapErr().message;
@@ -99,7 +104,7 @@ export async function runCircleAction({
 }
 
 /** Send a signed transaction and wait until it is in a ledger. */
-async function sendAndConfirm(signed: Parameters<rpc.Server["sendTransaction"]>[0]) {
+export async function sendAndConfirm(signed: Parameters<rpc.Server["sendTransaction"]>[0]) {
   const server = rpcServer();
   let sent = await server.sendTransaction(signed);
   // The network may ask us to resend when it is busy.
@@ -121,7 +126,7 @@ async function sendAndConfirm(signed: Parameters<rpc.Server["sendTransaction"]>[
       continue; // a dropped request: just ask again
     }
     if (res.status === rpc.Api.GetTransactionStatus.SUCCESS) {
-      return { hash, ledger: res.ledger, meta: res.resultMetaXdr };
+      return { hash, ledger: res.ledger, meta: res.resultMetaXdr, returnValue: res.returnValue };
     }
     if (res.status === rpc.Api.GetTransactionStatus.FAILED) throw new ActionError(FALLBACK);
   }

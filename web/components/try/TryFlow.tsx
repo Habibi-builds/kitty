@@ -1,14 +1,15 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, CircleAlert, LoaderCircle } from "lucide-react";
+import { ArrowRight, CircleAlert, LoaderCircle } from "lucide-react";
 import { connect, useWallet } from "@/lib/wallet";
 import { config } from "@/lib/config";
 import { formatKusd, shortAddress } from "@/lib/format";
 import { loadTryToken, saveTryToken, tryLink } from "@/lib/try-links";
 import { button, Card, LiveBadge } from "@/components/ui";
+import { Choice, Step } from "@/components/steps";
 import { TestMoney } from "@/components/WalletButton";
 
 const NEED = BigInt(config.try.visitorNeedsKusd) * BigInt(10) ** BigInt(config.token.decimals);
@@ -129,12 +130,14 @@ export function TryFlow() {
             <fieldset disabled={!funded || phase !== "idle"} className="mt-1 grid gap-2.5">
               <legend className="sr-only">Should a helper skip a payment?</legend>
               <Choice
+                name="skip"
                 checked={skip === false}
                 onChange={() => setSkip(false)}
                 title="No, everyone pays"
                 text="Three rounds, three pots. The simplest way to see a circle work."
               />
               <Choice
+                name="skip"
                 checked={skip === true}
                 onChange={() => setSkip(true)}
                 title="Yes, Helper A takes their pot in round 2, then skips round 3"
@@ -179,65 +182,5 @@ export function TryFlow() {
         </div>
       </Card>
     </div>
-  );
-}
-
-function Step({
-  n,
-  done,
-  title,
-  muted = false,
-  last = false,
-  children,
-}: {
-  n: number;
-  done: boolean;
-  title: string;
-  muted?: boolean;
-  last?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <li className={`flex gap-4 ${last ? "" : "border-b border-line pb-5 mb-5"}`}>
-      <span
-        aria-hidden="true"
-        className={`flex size-7 shrink-0 items-center justify-center rounded-full border text-[12px] font-medium tabular ${
-          done ? "border-paid/40 bg-paid-tint text-paid-ink" : muted ? "border-line bg-surface text-muted" : "border-line-strong bg-card text-espresso"
-        }`}
-      >
-        {done ? <Check className="size-3.5" strokeWidth={2.2} /> : n}
-      </span>
-      <div className={`min-w-0 flex-1 text-[13px] leading-relaxed ${muted ? "text-muted/80" : "text-muted"}`}>
-        <h2 className={`text-[14px] font-medium ${muted ? "text-muted" : "text-espresso"}`}>
-          {title}
-          {done && <span className="sr-only"> (done)</span>}
-        </h2>
-        <div className="mt-1">{children}</div>
-      </div>
-    </li>
-  );
-}
-
-function Choice({ checked, onChange, title, text }: { checked: boolean; onChange: () => void; title: string; text: string }) {
-  return (
-    <label
-      className={`flex cursor-pointer gap-3 rounded-card border p-4 transition-colors duration-200 has-[:disabled]:cursor-not-allowed has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-terracotta ${
-        checked ? "border-cocoa/50 bg-surface" : "border-line bg-card hover:border-line-strong"
-      }`}
-    >
-      <input type="radio" name="skip" checked={checked} onChange={onChange} className="peer sr-only" />
-      <span
-        aria-hidden="true"
-        className={`mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] ${
-          checked ? "border-cocoa" : "border-line-strong"
-        }`}
-      >
-        {checked && <span className="size-2 rounded-full bg-cocoa" />}
-      </span>
-      <span>
-        <span className="block text-[13px] font-medium text-espresso">{title}</span>
-        <span className="mt-0.5 block text-[13px] leading-relaxed text-muted">{text}</span>
-      </span>
-    </label>
   );
 }

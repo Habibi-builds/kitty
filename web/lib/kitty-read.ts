@@ -126,6 +126,19 @@ async function readBySimulation(id: number, first: unknown): Promise<CircleView>
  * re-reads straight after).
  */
 export function circleFromMeta(meta: xdr.TransactionMeta | undefined, id: number, ledger: number): CircleView | null {
+  return circleEntryInMeta(meta, id, ledger, false);
+}
+
+/**
+ * The circle a transaction CREATED (its Circle(id) entry is new in this
+ * transaction), or null. Proves that this transaction is the one that made
+ * circle `id` in the Kitty contract.
+ */
+export function circleCreatedInMeta(meta: xdr.TransactionMeta | undefined, id: number, ledger: number): CircleView | null {
+  return circleEntryInMeta(meta, id, ledger, true);
+}
+
+function circleEntryInMeta(meta: xdr.TransactionMeta | undefined, id: number, ledger: number, createdOnly: boolean): CircleView | null {
   if (!meta) return null;
   try {
     const ops =
@@ -134,7 +147,11 @@ export function circleFromMeta(meta: xdr.TransactionMeta | undefined, id: number
     for (const op of ops) {
       for (const change of op.changes) {
         const entry =
-          change.type === "ledgerEntryUpdated" ? change.updated : change.type === "ledgerEntryCreated" ? change.created : null;
+          change.type === "ledgerEntryCreated"
+            ? change.created
+            : change.type === "ledgerEntryUpdated" && !createdOnly
+              ? change.updated
+              : null;
         if (!entry || entry.data.type !== "contractData") continue;
         const data = entry.data.contractData;
         if (data.contract.type !== "scAddressTypeContract") continue;

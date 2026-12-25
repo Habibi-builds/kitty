@@ -45,6 +45,11 @@ export interface CircleView {
    * ignore a slow read that comes back older than what it already shows.
    */
   ledger: number;
+  /**
+   * Names the organizer gave members, in turn order (null = no name). Not on
+   * the chain: attached by the server from Kitty's database (lib/server/member-names.ts).
+   */
+  names?: (string | null)[];
 }
 
 /** Why a read failed, in terms the page can explain. */

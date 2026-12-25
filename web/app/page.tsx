@@ -67,11 +67,12 @@ export default function Home() {
             </p>
           </div>
           <div>
-            <button type="button" disabled aria-describedby="own-circle-note" className={button.secondary}>
+            <Link href="/new" className={button.secondary}>
               Start your own circle
-            </button>
-            <p id="own-circle-note" className="mt-2 text-[13px] leading-relaxed text-muted">
-              Coming soon: pick your members, amount and round length.
+              <ArrowRight className="size-3.5 text-muted" strokeWidth={1.8} aria-hidden="true" />
+            </Link>
+            <p className="mt-2 text-[13px] leading-relaxed text-muted">
+              Pick your members, the amount and how often everyone pays.
             </p>
           </div>
         </div>

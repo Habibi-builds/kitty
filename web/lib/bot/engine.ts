@@ -68,7 +68,7 @@ export function statusKey(c: CircleView): string {
 }
 const roundStatusKey = (id: number, round: number) => `status:${id}:${round}`;
 
-const hashOf = (m: OutMessage) =>
+export const hashOf = (m: OutMessage) =>
   createHash("sha256").update(JSON.stringify([m.text, m.buttons ?? []])).digest("base64url").slice(0, 16);
 
 /* ---------- sending, with the claim-then-send rule ---------- */
@@ -263,6 +263,8 @@ export async function runTick(deps: TickDeps): Promise<TickReport> {
             return null;
           });
           if (after) {
+            // The state read from the transaction has no names; they never change, so keep them.
+            if (!after.names && c.names) after.names = c.names;
             report.settled.push(id);
             // Tell everyone straight away rather than on the next tick.
             await processCircle(deps, out, c, after, byCircle.get(id)!);

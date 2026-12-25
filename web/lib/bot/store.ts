@@ -2,13 +2,12 @@
  * What the bot remembers, behind a small interface so the engine can be
  * tested with an in-memory store (see bot.test.ts).
  *
- * The real store is Supabase, reached over its REST API (PostgREST) with the
- * service key. Server only: the key is read from SUPABASE_SERVICE_ROLE_KEY
- * and never logged or returned.
+ * The real store is Supabase (see lib/server/supabase.ts). Server only.
  */
 import type { CircleView } from "@/lib/kitty";
 import { fromJson, toJson } from "@/lib/circle-json";
 import type { Channel, ChatRef } from "./messenger";
+import { eq, inList, rest } from "@/lib/server/supabase";
 
 export type ChatKind = "private" | "group";
 
@@ -64,44 +63,6 @@ export interface Store {
 
 /* ---------- Supabase ---------- */
 
-class SupabaseError extends Error {}
-
-function supabaseEnv(): { base: string; key: string } {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new SupabaseError("Supabase is not configured");
-  // Accept the project URL with or without a trailing /rest/v1/.
-  const base = url.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
-  return { base, key };
-}
-
-async function rest<T>(
-  path: string,
-  init: { method?: string; body?: unknown; prefer?: string } = {},
-): Promise<T> {
-  const { base, key } = supabaseEnv();
-  const res = await fetch(`${base}/rest/v1/${path}`, {
-    method: init.method ?? "GET",
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-      ...(init.prefer ? { Prefer: init.prefer } : {}),
-    },
-    body: init.body === undefined ? undefined : JSON.stringify(init.body),
-    cache: "no-store",
-  });
-  if (!res.ok) {
-    // PostgREST errors carry no secrets; keep only the short code and message.
-    const err = (await res.json().catch(() => ({}))) as { code?: string; message?: string };
-    throw new SupabaseError(`${init.method ?? "GET"} ${path.split("?")[0]}: ${res.status} ${err.code ?? ""} ${err.message ?? ""}`.trim());
-  }
-  const text = await res.text();
-  return (text ? JSON.parse(text) : null) as T;
-}
-
-const eq = (v: string | number) => `eq.${encodeURIComponent(String(v))}`;
-const inList = (vs: (string | number)[]) => `in.(${vs.map((v) => encodeURIComponent(`"${String(v).replace(/"/g, "")}"`)).join(",")})`;
 const chatFilter = (chat: ChatRef) => `channel=${eq(chat.channel)}&chat_id=${eq(chat.id)}`;
 
 export const supabaseStore: Store = {
