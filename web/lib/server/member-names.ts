@@ -22,6 +22,9 @@ import { cleanNames } from "@/lib/names";
 import { eq, inList, rest } from "./supabase";
 
 /** Names can be set at most this long after the circle was created. */
+/** A one-time code: 24 random bytes, base64url. */
+const CODE = /^[A-Za-z0-9_-]{32}$/;
+
 export const CONFIRM_WITHIN_SECS = 10 * 60;
 /** At most this many drafts per organizer in 10 minutes. */
 const DRAFTS_PER_10_MIN = 5;
@@ -113,17 +116,27 @@ export async function readNamedCircles(ids: number[], timeoutMs = 1500): Promise
 
 /* ---------- setting names: draft, then confirm ---------- */
 
-export class NamesError extends Error {}
+export class NamesError extends Error {
+  /** True when trying again soon may work (network, not yet confirmed). */
+  constructor(
+    message: string,
+    readonly retry = false,
+  ) {
+    super(message);
+  }
+}
 
 export interface DraftInput {
   organizer: unknown;
   members: unknown;
   names: unknown;
+  /** The code of this browser's earlier, unused draft, which this one replaces. */
+  replaces?: unknown;
 }
 
 /** Validate and save a draft. Returns the one-time code. Throws NamesError (phrased for people). */
 export async function createDraft(input: DraftInput): Promise<string> {
-  const { organizer, members, names } = input;
+  const { organizer, members, names, replaces } = input;
   if (typeof organizer !== "string" || !StrKey.isValidEd25519PublicKey(organizer)) throw new NamesError("That organizer address isn't valid.");
   if (!Array.isArray(members) || members.length < 2 || members.length > 20) throw new NamesError("A circle has 2 to 20 members.");
   if (!members.every((m) => typeof m === "string" && StrKey.isValidEd25519PublicKey(m))) throw new NamesError("A member address isn't valid.");
@@ -138,6 +151,13 @@ export async function createDraft(input: DraftInput): Promise<string> {
     throw new NamesError(e instanceof Error ? e.message : "A name isn't allowed.");
   }
   if (clean.every((n) => n === null)) throw new NamesError("There are no names to save.");
+
+  // A retry from the same browser (say, after cancelling in the wallet)
+  // replaces its earlier draft, so the two don't count as an ambiguous pair.
+  // Only whoever holds that draft's code can remove it.
+  if (typeof replaces === "string" && CODE.test(replaces)) {
+    await rest(`member_name_drafts?code_hash=${eq(sha(replaces))}&organizer=${eq(organizer)}&used=is.false`, { method: "DELETE" });
+  }
 
   // A little rate limit: drafts per organizer.
   const since = new Date(Date.now() - 10 * 60_000).toISOString();
@@ -168,15 +188,15 @@ export async function confirmNames(input: ConfirmInput, now = Date.now()): Promi
   const { circleId, txHash, code } = input;
   if (typeof circleId !== "number" || !Number.isInteger(circleId) || circleId < 0) throw new NamesError("Unknown circle.");
   if (typeof txHash !== "string" || !/^[0-9a-f]{64}$/i.test(txHash)) throw new NamesError("That transaction isn't valid.");
-  if (typeof code !== "string" || !/^[A-Za-z0-9_-]{32}$/.test(code)) throw new NamesError("That code isn't valid.");
+  if (typeof code !== "string" || !CODE.test(code)) throw new NamesError("That code isn't valid.");
 
   let tx: rpc.Api.GetTransactionResponse;
   try {
     tx = await rpcServer().getTransaction(txHash);
   } catch {
-    throw new NamesError("Couldn't reach Stellar just now. Please try again.");
+    throw new NamesError("Couldn't reach Stellar just now. Please try again.", true);
   }
-  if (tx.status !== rpc.Api.GetTransactionStatus.SUCCESS) throw new NamesError("That transaction isn't confirmed.");
+  if (tx.status !== rpc.Api.GetTransactionStatus.SUCCESS) throw new NamesError("That transaction isn't confirmed yet.", true);
   const created = circleCreatedInMeta(tx.resultMetaXdr, circleId, tx.ledger);
   if (!created) throw new NamesError("That transaction didn't create this circle.");
   const txTime = Number(tx.createdAt) * 1000;
@@ -204,7 +224,7 @@ export async function confirmNames(input: ConfirmInput, now = Date.now()): Promi
     outcome === "already"
       ? "This circle's names were already set."
       : outcome === "ambiguous"
-        ? "Names couldn't be saved safely for this circle, so it will show Member 1, Member 2 and so on."
+        ? "Names couldn't be saved safely for this circle, because another set of names was sent for the same members."
         : "These names don't match this circle, or they were sent too late.",
   );
 }

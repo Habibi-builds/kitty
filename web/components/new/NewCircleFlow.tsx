@@ -48,6 +48,28 @@ function getReady() {
   preloadWallet();
 }
 
+/**
+ * The one-time code of this browser's last unconfirmed names draft. A new
+ * attempt (after cancelling in the wallet, say) sends it so the server
+ * replaces that draft instead of counting two. Kept for the session only.
+ */
+const DRAFT_KEY = "kitty.namesDraft.v1";
+function lastDraftCode(): string | null {
+  try {
+    return window.sessionStorage.getItem(DRAFT_KEY);
+  } catch {
+    return null;
+  }
+}
+function rememberDraftCode(code: string | null) {
+  try {
+    if (code) window.sessionStorage.setItem(DRAFT_KEY, code);
+    else window.sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    /* storage blocked: a retry may then count as a second draft */
+  }
+}
+
 let nextRowId = 1;
 const newRow = (): MemberRow => ({ id: `r${nextRowId++}`, address: "", name: "" });
 
@@ -153,11 +175,12 @@ export function NewCircleFlow() {
         const res = await fetch("/api/names/draft", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ organizer, members, names }),
+          body: JSON.stringify({ organizer, members, names, replaces: lastDraftCode() ?? undefined }),
         });
         const body = (await res.json().catch(() => ({}))) as { code?: string; error?: string };
         if (!res.ok || !body.code) throw new Error(body.error ?? "Couldn't save the names just now. Please try again.");
         code = body.code;
+        rememberDraftCode(code);
       }
 
       // 2. The organizer's wallet signs create_circle.
@@ -173,7 +196,10 @@ export function NewCircleFlow() {
       // 3. Names, now that the circle exists.
       if (code) {
         setPhase("naming");
-        setCreated({ ...done, names: await confirmNames(circleId, hash, code) });
+        const outcome = await confirmNames(circleId, hash, code);
+        // Done with this draft, unless a later try could still use it.
+        if (outcome === "saved" || (typeof outcome === "object" && !outcome.retry)) rememberDraftCode(null);
+        setCreated({ ...done, names: outcome });
       }
       setPhase("idle");
     } catch (e) {
@@ -484,14 +510,14 @@ async function confirmNames(circleId: number, hash: string, code: string): Promi
         body: JSON.stringify({ circleId, txHash: hash, code }),
       });
       if (res.ok) return "saved";
-      const body = (await res.json().catch(() => ({}))) as { error?: string };
-      if (res.status === 400 && !/confirmed|reach/i.test(body.error ?? "")) return { failed: body.error ?? "The names couldn't be saved." };
+      const body = (await res.json().catch(() => ({}))) as { error?: string; retry?: boolean };
+      if (!body.retry) return { failed: body.error ?? "The names couldn't be saved.", retry: false };
     } catch {
       /* network: try again */
     }
     await new Promise((r) => setTimeout(r, 1500));
   }
-  return { failed: "The names couldn't be saved just now." };
+  return { failed: "The names couldn't be saved just now.", retry: true };
 }
 
 /* ---------- pieces ---------- */

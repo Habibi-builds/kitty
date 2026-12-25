@@ -16,7 +16,8 @@ import { useSyncExternalStore } from "react";
 import type { StellarWalletsKit as KitClass } from "@creit.tech/stellar-wallets-kit";
 import { config } from "./config";
 import { readAccount, type AccountInfo } from "./account";
-import { explainError } from "./errors";
+import { explainError, PlainError } from "./errors";
+import { shortAddress } from "./format";
 import { afterPaint } from "./after-paint";
 
 type Kit = typeof KitClass;
@@ -244,11 +245,31 @@ export async function signWithWallet(xdr: string): Promise<string> {
     kit.setWallet(pendingWalletId);
     pendingWalletId = null;
   }
+  await checkWalletAccount(kit, address);
   const { signedTxXdr } = await kit.signTransaction(xdr, {
     networkPassphrase: config.networkPassphrase,
     address,
   });
   return signedTxXdr;
+}
+
+/**
+ * Varial signs only with its active account, and only for sites it's
+ * connected to. If someone switched accounts in Varial (or the site lost its
+ * connection) since Kitty remembered their address, the signing window shows
+ * a request it can't sign. Ask Varial first: this reconnects the site if
+ * needed, and stops with a plain sentence if the account differs.
+ * Other wallets are left alone: some open a window just to read the address.
+ */
+async function checkWalletAccount(kit: Kit, expected: string): Promise<void> {
+  if (kit.selectedModule?.productId !== "varial") return;
+  const { address } = await kit.selectedModule.getAddress();
+  if (address === expected) return;
+  throw new PlainError(
+    `Varial is set to a different account (${shortAddress(address)}) than the one connected here ` +
+      `(${shortAddress(expected)}). In Varial, switch to ${shortAddress(expected)} and try again, ` +
+      `or use the wallet menu at the top to connect ${shortAddress(address)} instead.`,
+  );
 }
 
 /* ---------- React hook ---------- */

@@ -1,5 +1,5 @@
 /**
- * POST /api/names/draft  { organizer, members: [G…], names: [string|null] }  →  { code }
+ * POST /api/names/draft  { organizer, members: [G…], names: [string|null], replaces? }  →  { code }
  *
  * Step 1 of naming a new circle's members (see lib/server/member-names.ts):
  * called just before the organizer's wallet signs create_circle. Validates
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Send the members and their names." }, { status: 400 });
   }
   try {
-    const code = await createDraft({ organizer: body.organizer, members: body.members, names: body.names });
+    const code = await createDraft({ organizer: body.organizer, members: body.members, names: body.names, replaces: body.replaces });
     return Response.json({ code }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     if (e instanceof NamesError) return Response.json({ error: e.message }, { status: 400 });

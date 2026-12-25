@@ -3,6 +3,12 @@
  * English sentence. Raw codes never reach the screen.
  */
 
+/**
+ * A failure that is already a plain sentence for people (for example, the
+ * wallet is on a different account). explainError passes it through as is.
+ */
+export class PlainError extends Error {}
+
 /** Every Kitty contract error, by its code and its name in the bindings. */
 const contractErrors: Record<number, { name: string; sentence: string }> = {
   1: { name: "CircleNotFound", sentence: "This circle doesn't exist." },
@@ -68,6 +74,7 @@ export function sentenceForContractName(name: string): string | undefined {
  * because the KUSD token reports its own errors with the same "#10"/"#13" form.
  */
 export function explainError(e: unknown): string {
+  if (e instanceof PlainError) return e.message;
   const text = rawText(e);
 
   // The person said no, or closed the wallet window.

@@ -16,7 +16,7 @@ export interface Created {
   amount: string;
   round: RoundKind;
   /** What happened to the member names. */
-  names: "none" | "saving" | "saved" | { failed: string };
+  names: "none" | "saving" | "saved" | { failed: string; retry: boolean };
   code: string | null;
 }
 
@@ -36,10 +36,10 @@ export function CreatedCircle({ created, onRetryNames }: { created: Created; onR
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ circleId: created.circleId, txHash: created.hash, code: created.code }),
       });
-      const body = (await res.json().catch(() => ({}))) as { error?: string };
-      onRetryNames({ ...created, names: res.ok ? "saved" : { failed: body.error ?? "The names couldn't be saved." } });
+      const body = (await res.json().catch(() => ({}))) as { error?: string; retry?: boolean };
+      onRetryNames({ ...created, names: res.ok ? "saved" : { failed: body.error ?? "The names couldn't be saved.", retry: !!body.retry } });
     } catch {
-      onRetryNames({ ...created, names: { failed: "Couldn't reach Kitty. Check your connection and try again." } });
+      onRetryNames({ ...created, names: { failed: "Couldn't reach Kitty. Check your connection and try again.", retry: true } });
     } finally {
       setRetrying(false);
     }
@@ -104,14 +104,18 @@ export function CreatedCircle({ created, onRetryNames }: { created: Created; onR
                 <p className="flex items-start gap-2 text-missed-ink">
                   <CircleAlert className="mt-px size-4 shrink-0" strokeWidth={1.8} aria-hidden="true" />
                   <span>
-                    {created.names.failed} You can try again for 10 minutes; after that, members show as
-                    &ldquo;Member 1&rdquo;, &ldquo;Member 2&rdquo; and so on.
+                    {created.names.failed}{" "}
+                    {created.names.retry
+                      ? "You can try again for 10 minutes. After that, members show as “Member 1”, “Member 2” and so on."
+                      : "Members show as “Member 1”, “Member 2” and so on. The circle itself is fine."}
                   </span>
                 </p>
-                <button type="button" onClick={() => void retry()} disabled={retrying} className={`${button.secondary} mt-3`}>
-                  {retrying && <LoaderCircle className="size-4 animate-spin" strokeWidth={2} aria-hidden="true" />}
-                  {retrying ? "Saving…" : "Try again"}
-                </button>
+                {created.names.retry && (
+                  <button type="button" onClick={() => void retry()} disabled={retrying} className={`${button.secondary} mt-3`}>
+                    {retrying && <LoaderCircle className="size-4 animate-spin" strokeWidth={2} aria-hidden="true" />}
+                    {retrying ? "Saving…" : "Try again"}
+                  </button>
+                )}
               </div>
             )}
           </div>

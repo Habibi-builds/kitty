@@ -20,8 +20,8 @@ export async function POST(request: Request) {
     await confirmNames({ circleId: body.circleId, txHash: body.txHash, code: body.code });
     return Response.json({ saved: true });
   } catch (e) {
-    if (e instanceof NamesError) return Response.json({ error: e.message }, { status: 400 });
+    if (e instanceof NamesError) return Response.json({ error: e.message, retry: e.retry }, { status: 400 });
     console.error("names confirm failed:", e instanceof Error ? e.message : "unknown error");
-    return Response.json({ error: "Couldn't save the names just now. Please try again." }, { status: 502 });
+    return Response.json({ error: "Couldn't save the names just now. Please try again.", retry: true }, { status: 502 });
   }
 }

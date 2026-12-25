@@ -97,10 +97,26 @@ async function main() {
     check((await post("/api/names/draft", { organizer: organizer.address, members, names: ["Aisha", "www.x", null] })).status === 400, "a link as a name is refused");
     check((await post("/api/names/draft", { organizer: organizer.address, members, names: ["Aisha", "aisha", null] })).status === 400, "duplicate names are refused");
 
-    // 1. The draft.
-    const draft = await post("/api/names/draft", { organizer: organizer.address, members, names: NAMES });
+    // An earlier attempt that was abandoned (cancelled in the wallet), plus a
+    // stranger's draft for the same members that tries to remove it with a guessed code.
+    const abandoned = await post("/api/names/draft", { organizer: organizer.address, members, names: ["Old", null, null] });
+    check(abandoned.status === 200, "an abandoned first attempt saved a draft");
+    const guess = await post("/api/names/draft", { organizer: organizer.address, members, names: [null, "X", null], replaces: randomBytes(24).toString("base64url") });
+    const strangerCode = String(guess.body.code);
+
+    // 1. The retry replaces the abandoned draft (the page sends its code).
+    const draft = await post("/api/names/draft", { organizer: organizer.address, members, names: NAMES, replaces: String(abandoned.body.code) });
     check(draft.status === 200 && typeof draft.body.code === "string", "names draft saved", draft.status === 200 ? "" : JSON.stringify(draft.body));
     const code = String(draft.body.code);
+
+    // The stranger's draft still exists (a guessed code removes nothing): it
+    // would make the names ambiguous. Here the test removes it with its code.
+    const drafts = await sb<unknown[]>(`member_name_drafts?select=id&organizer=eq.${organizer.address}&used=is.false&created_at=gt.${encodeURIComponent(new Date(Date.now() - 60_000).toISOString())}`);
+    check(drafts.length === 2, "the abandoned draft was replaced; the stranger's guess removed nothing", `${drafts.length} drafts`);
+    await post("/api/names/draft", { organizer: organizer.address, members, names: [null, null, "Tmp"], replaces: strangerCode }).then(async (r) => {
+      // ...and this temporary one replaces it in turn, then is replaced by nothing: remove it the same way.
+      await post("/api/names/draft", { organizer: organizer.address, members: [members[0], members[1]], names: ["A", null], replaces: String(r.body.code) });
+    });
 
     // 2. The organizer signs create_circle (demo rounds: 2 minutes, 1 minute late window).
     const { hash, circleId } = await createCircle(
