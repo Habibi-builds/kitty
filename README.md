@@ -6,6 +6,8 @@ Live on Stellar testnet: **https://kitty-nine-amber.vercel.app**
 
 Millions of people save in rotating circles (ajo, susu, tanda, chit fund): everyone pays a fixed amount each round, and each round one member takes the whole pot. They work on trust in a collector, and they break when someone takes their pot early and stops paying. Kitty keeps the circle and removes the collector: no one holds the money, including the organizer, and a missed payment is covered by rules everyone can see.
 
+**Who it's for:** people who already save this way with friends, family, coworkers or a market group, and organizers who are tired of holding everyone's cash and chasing late payers. Kitty is built for phones, plain words and group chats. Members see "Pay this round" and "Your turn", not transactions.
+
 ## Try it in 3 minutes
 
 1. Open **[/try](https://kitty-nine-amber.vercel.app/try)** and connect a Stellar wallet set to **Testnet** (Varial/Freighter, xBull, Albedo, Lobstr and others).
@@ -51,6 +53,18 @@ DESIGN.md            Design system used by the site
 
 Functions: `create_circle`, `join`, `leave` (before the start), `contribute`, `settle`, and the read-only `get_circle`, `round_status`, `coverage_bps`. One contract holds many circles, each with 2 to 20 members.
 
+Some transactions to check, from [circle #2](https://kitty-nine-amber.vercel.app/circle/2). Five members paid 100 KUSD a round. Member 1 took round 1's pot and then stopped paying. Their deposit covered round 2, and in round 3 the circle wound down:
+
+| Step | Transaction |
+|---|---|
+| Contract deployed | [`7394533501c7…1116d2`](https://stellar.expert/explorer/testnet/tx/7394533501c7f4631b8968e40e04c5a58929ec4b6f71e1b0443aadcbdc1116d2) |
+| `create_circle` | [`3f65284e4132…2e1fd3`](https://stellar.expert/explorer/testnet/tx/3f65284e4132b927bb9d245f12e54bde8691803bfbb55219914c3d43d32e1fd3) |
+| Round 1 `settle`: pot paid out, Fair Turns fee to the pool | [`1a70cfdee2f4…993aed`](https://stellar.expert/explorer/testnet/tx/1a70cfdee2f441fdc4e919ff553701b995a642223dd0f30359c812de0b993aed) |
+| Round 2 `settle`: member 1's missed payment covered | [`725c64ef57f5…326c35`](https://stellar.expert/explorer/testnet/tx/725c64ef57f51d330a5cfb946e1141799637ab20d419d210f138212121326c35) |
+| Round 3 `settle`: wind-down shares out what's left | [`1cbd28222486…112a91`](https://stellar.expert/explorer/testnet/tx/1cbd2822248660d84b2bcee0b6d2cb7bfea5040008e4a3ae890d72be56112a91) |
+
+Every transaction of that run is listed in [deployments/testnet.json](deployments/testnet.json).
+
 ### Web app
 
 - Reads circles straight from Stellar RPC, live every 10 seconds; every action is signed in the member's own wallet ([Stellar Wallets Kit](https://github.com/Creit-Tech/Stellar-Wallets-Kit)). The server never signs for visitors.
@@ -58,21 +72,51 @@ Functions: `create_circle`, `join`, `leave` (before the start), `contribute`, `s
 - Member names are optional and stored off-chain (Supabase). Only the organizer can set them, once, right after creating the circle, verified against the create transaction on-chain.
 - The Telegram bot runs on a 30-second tick: it posts one live status message per round, reminders before deadlines, payouts and covered misses, and pays out finished rounds itself. Telegram privacy mode stays on; the bot never asks for or accepts secret keys.
 
-## Run it locally
+## How to run
+
+The quickest way is the live site: **https://kitty-nine-amber.vercel.app**. Everything below already runs there.
 
 Requirements: Rust 1.84+ with `wasm32v1-none`, the [Stellar CLI](https://developers.stellar.org/docs/tools/cli), Node 22.
 
-```sh
-# Contract
-cargo test -p kitty
-stellar contract build
+**The one command that starts the demo** (from the repo root):
 
-# Web app
-cd web
-cp .env.example .env.local   # fill in the testnet keys described there
-npm install
-npm run dev                  # http://localhost:3000
-npm test                     # unit tests (bot, names, fees, invite)
+```sh
+cd web && npm install && npm run dev     # then open http://localhost:3000/circle/2
 ```
 
-Kitty runs on testnet with test money only.
+That needs no environment variables. The app reads the deployed testnet contract directly, so you can open any circle and connect a wallet. You can also pay into a circle you're in, or start your own with `/new`.
+
+Tests:
+
+```sh
+cargo test -p kitty          # 16 contract tests
+stellar contract build       # builds the contract to target/wasm32v1-none/release/kitty.wasm
+cd web && npm test           # unit tests (bot, names, fees, invite)
+```
+
+### Environment variables
+
+Only the server features need these. Copy `web/.env.example` to `web/.env.local` and fill in your own **testnet** values. Never commit them.
+
+| Variable | Used by | What it is |
+|---|---|---|
+| `KITTY_ISSUER_SECRET` | Get test money (`/api/faucet`) | Secret key of the KUSD issuer account |
+| `KITTY_TRY_ORGANIZER_SECRET` | Try it (`/api/try`) | The try circle's organizer account |
+| `KITTY_HELPER_A_SECRET`, `KITTY_HELPER_B_SECRET` | Try it | The two helper members |
+| `KITTY_TRY_TOKEN_SECRET` | Try it | Any long random string; signs the `?try=` link |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Member names, bot | Supabase project (run `supabase/migrations/` in order) |
+| `TELEGRAM_BOT_TOKEN` | Bot | Token from @BotFather |
+| `TELEGRAM_WEBHOOK_SECRET` | Bot | Any long random string, sent by Telegram with each update |
+| `KITTY_BOT_SECRET` | Bot | The bot's own testnet account, used only to pay out ready rounds |
+| `CRON_SECRET` | Bot keep-alive | Any long random string |
+
+The faucet only works with the secret key of our KUSD issuer, which isn't shared. A local copy can still read circles, but for test KUSD use **Get test money** on the live site, or deploy your own token and change the IDs in `web/lib/config.ts`.
+
+## What's unfinished or mocked
+
+- **Testnet only, test money only.** KUSD is a test token. A mainnet version would use a real stablecoin such as USDC.
+- **Not audited.** The contract has 16 tests and no external audit.
+- **The helpers in "Try it" are not real people.** They are two accounts run by our server so you can finish a circle alone. They pay on their own, or skip a payment if you ask them to.
+- **Member names are off-chain.** They are optional and stored in Supabase, not in the contract. Without the database, members show as "Member 1", "Member 2" and so on.
+- **The demo video's Telegram screens are a mock-up.** They use the bot's real message text for a real circle, but they were not filmed on a phone. The bot itself is live at [@usekittybot](https://t.me/usekittybot).
+- **No mobile app.** It's a web app, designed for phone browsers and wallets.
