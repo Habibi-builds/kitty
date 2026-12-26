@@ -20,6 +20,29 @@ Or:
 - **[Watch a real circle](https://kitty-nine-amber.vercel.app/circle/2)**: circle #2 closed early when a member stopped paying. See where every coin went.
 - **Telegram:** add [@usekittybot](https://t.me/usekittybot) to a group and send `/link <circle number>` to get round updates, reminders and payouts.
 
+## The problem
+
+Rotating savings circles are one of the oldest ways people save: ajo and esusu in Nigeria, susu in Ghana, tanda in Mexico, chit funds in India. A group agrees on an amount. Every round everyone pays in, and one member takes the whole pot, until everyone has had a turn.
+
+It works, but it runs on trust:
+
+- **One person holds the money.** The collector can disappear with it, lose it or play favourites with turns.
+- **Early takers can walk away.** A member who gets the pot in round 1 and then stops paying leaves the last members short.
+- **Nobody can check.** The records live in a notebook or a chat history.
+
+## How it works
+
+1. **Create a circle.** The organizer picks the members in turn order (2 to 20, with optional names), the amount, how long each round lasts and the Fair Turns fees. The site shows the whole circle in plain words, including what each member will receive. The organizer signs once with their own wallet and gets an invite message for the group chat.
+2. **Members join and lock a deposit.** Each member opens the link, connects their Stellar wallet and taps **Join**, which locks one contribution as a deposit. The deposit comes back at the end. A member can leave, and get the deposit back, any time before the circle starts.
+3. **Each round, everyone pays.** Once all members have joined, round 1 starts. Everyone pays the amount, and the member whose turn it is receives the pot.
+4. **Early turns pay a small fee.** Getting the pot early is like a loan from the others, so early turns pay a small fee, for example 2% on turn 1, falling to 0% on the last turn. The fee goes into the circle's protection pool, never to a person.
+5. **Anyone can end a round.** Once everyone has paid, or the deadline plus a grace period has passed, anyone, including the Telegram bot, can end the round. Nobody can hold the circle hostage.
+6. **A missed payment is covered.** The round still pays out in full: first from the member's own deposit, then from the protection pool. The member who missed owes it back from their own pot.
+7. **If a miss can't be covered, the circle winds down.** It closes early and shares out everything it holds by fixed rules. Members who never missed are repaid first.
+8. **At the end,** every member who stayed current gets their deposit back plus a share of what's left in the pool.
+
+Every circle page also shows **coverage**: how much of the risk from members who already took their pot is protected by deposits and the pool.
+
 ## How the money is protected
 
 | Rule | What it does |
@@ -29,8 +52,6 @@ Or:
 | **Missed payment** | Covered from the member's own deposit first, then from the pool. The member owes that back from their own pot. |
 | **Wind-down** | If a miss can't be covered, the circle closes early and shares out what it holds by rule. Members who never missed are repaid first, so the loss doesn't land on whoever's turn came last. |
 | **No admin** | There is no withdraw or admin function. The organizer only creates the circle; they can't touch the money, change the rules or remove anyone. Anyone can end a round once everyone has paid or the deadline (plus a grace period) has passed. |
-
-The site shows **coverage**: how much of the risk from members already paid out is protected by deposits and the pool.
 
 ## What's in the repo
 
@@ -112,11 +133,15 @@ Only the server features need these. Copy `web/.env.example` to `web/.env.local`
 
 The faucet only works with the secret key of our KUSD issuer, which isn't shared. A local copy can still read circles, but for test KUSD use **Get test money** on the live site, or deploy your own token and change the IDs in `web/lib/config.ts`.
 
-## What's unfinished or mocked
+## Current status and next steps
 
-- **Testnet only, test money only.** KUSD is a test token. A mainnet version would use a real stablecoin such as USDC.
-- **Not audited.** The contract has 16 tests and no external audit.
-- **The helpers in "Try it" are not real people.** They are two accounts run by our server so you can finish a circle alone. They pay on their own, or skip a payment if you ask them to.
-- **Member names are off-chain.** They are optional and stored in Supabase, not in the contract. Without the database, members show as "Member 1", "Member 2" and so on.
-- **The demo video's Telegram screens are a mock-up.** They use the bot's real message text for a real circle, but they were not filmed on a phone. The bot itself is live at [@usekittybot](https://t.me/usekittybot).
-- **No mobile app.** It's a web app, designed for phone browsers and wallets.
+Everything above works today on Stellar testnet. Before real money:
+
+- **Mainnet with a real stablecoin.** Kitty uses KUSD, a test token. The next step is USDC on Stellar mainnet.
+- **An external audit** of the contract. It has 16 tests today.
+
+Good to know when you try it:
+
+- The two helpers in "Try it" are accounts run by our server, so you can finish a whole circle on your own. They pay by themselves, or skip a payment if you ask.
+- Member names are optional and kept in a database, not on-chain. Only the money and the rules are on Stellar.
+- The Telegram screens in the demo video are built from the bot's real messages for a real circle. The bot itself is live at [@usekittybot](https://t.me/usekittybot).
